@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barbería · Reserva tu cita</title>
+<meta name="description" content="Reserva tu corte en línea, sin esperar. Elige servicio, día y hora.">
+<meta name="theme-color" content="#0f0f10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icono.png">
+<style>
+header.top{position:sticky;top:0;z-index:40;background:rgba(15,15,16,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .cont{display:flex;align-items:center;justify-content:space-between;height:60px;gap:1rem}
+.logo{font-family:"Bebas Neue";font-size:1.6rem;letter-spacing:.06em;text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.logo i{display:inline-block;width:10px;height:26px;border-radius:5px;background:repeating-linear-gradient(-45deg,var(--rojo) 0 4px,#fff 4px 8px,#2a4d9b 8px 12px,#fff 12px 16px)}
+nav.links{display:none;gap:1.4rem;font-size:.92rem}
+nav.links a{text-decoration:none;color:var(--mut)}nav.links a:hover{color:var(--txt)}
+@media(min-width:760px){nav.links{display:flex}}
+.hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;padding:6rem 0 3rem;overflow:hidden}
+.hero .foto{position:absolute;inset:0;background:url(img/hero.jpg) center 30%/cover}
+.hero .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,15,16,.35) 0%,rgba(15,15,16,.55) 45%,var(--bg) 100%)}
+.hero .cont{position:relative}
+.hero h1{font-size:clamp(3.2rem,12vw,6.5rem);margin:.8rem 0 .4rem}
+.hero p.esl{font-size:1.15rem;color:#ddd;max-width:30ch}
+.hero .acc{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.6rem}
+section{padding:3.5rem 0;scroll-margin-top:60px}
+.titulo{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1.4rem}
+.titulo h2{font-size:2.6rem}
+.kicker{color:var(--rojo);font-weight:700;font-size:.8rem;letter-spacing:.15em;text-transform:uppercase}
+.servicios{display:grid;gap:.8rem}
+@media(min-width:700px){.servicios{grid-template-columns:1fr 1fr}}
+.serv{display:flex;justify-content:space-between;align-items:center;gap:1rem;cursor:pointer;transition:border-color .15s,transform .15s}
+.serv:hover{border-color:var(--rojo);transform:translateY(-2px)}
+.serv h3{font-size:1.5rem}
+.serv .precio{font-family:"Bebas Neue";font-size:1.9rem;color:var(--rojo);text-align:right;line-height:1}
+.serv .precio small{display:block;font-family:Inter;font-size:.75rem;color:var(--mut)}
+/* Reserva */
+.pasos{display:flex;gap:.4rem;margin-bottom:1.2rem}
+.pasos span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.pasos span.ok{background:var(--rojo)}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{padding:.6rem .9rem;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:.92rem;text-align:center}
+.chip.sel{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.chip small{display:block;font-weight:500;font-size:.72rem;opacity:.8}
+.dias{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:none}
+.dias .chip{min-width:68px}
+.dias .chip.cerrado{opacity:.35;pointer-events:none}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem}
+.resumen{background:var(--card2);border-radius:12px;padding:1rem;margin:1rem 0}
+.resumen div{display:flex;justify-content:space-between;padding:.25rem 0}
+.exito{text-align:center}
+.exito .check{width:72px;height:72px;border-radius:50%;background:rgba(47,191,113,.15);color:var(--verde);display:grid;place-items:center;font-size:2.2rem;margin:0 auto 1rem}
+.exito .btns{display:grid;gap:.6rem;margin-top:1.2rem}
+/* Mis citas */
+.cita{display:grid;gap:.6rem}
+.cita .fila{display:flex;justify-content:space-between;align-items:start;gap:1rem}
+.cita .acc{display:flex;gap:.5rem;flex-wrap:wrap}
+.lista{display:grid;gap:.8rem}
+.info{display:grid;gap:1rem}
+@media(min-width:760px){.info{grid-template-columns:1fr 1fr}}
+.horario div{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px dashed var(--line)}
+.horario div.hoy{color:var(--rojo);font-weight:700}
+.mapa{width:100%;height:240px;border:0;border-radius:12px;filter:grayscale(.6) invert(.9) hue-rotate(180deg)}
+footer{border-top:1px solid var(--line);padding:2rem 0 6rem;font-size:.82rem;color:var(--mut)}
+footer .cont{display:grid;gap:.6rem}
+.wa-flot{position:fixed;right:1rem;bottom:1rem;z-index:50;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:var(--sh)}
+.wa-flot svg{width:30px;height:30px;fill:#fff}
+.menu-user{position:relative}
+.menu-user .drop{position:absolute;right:0;top:120%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.4rem;min-width:190px;box-shadow:var(--sh)}
+.menu-user .drop button,.menu-user .drop a{display:block;width:100%;text-align:left;padding:.6rem .8rem;border-radius:8px;text-decoration:none;font-size:.92rem}
+.menu-user .drop button:hover,.menu-user .drop a:hover{background:var(--card2)}
+</style>
+</head>
+<body>
+<div class="poste"></div>
+<header class="top">
+  <div class="cont">
+    <a href="#" class="logo"><i></i><span class="nNegocio">Barbería</span></a>
+    <nav class="links"><a href="#servicios">Servicios</a><a href="#reservar">Reservar</a><a href="#mis-citas" class="soloSesion oculto">Mis citas</a><a href="#ubicacion">Ubicación</a></nav>
+    <div id="zonaUser"></div>
+  </div>
+</header>
+
+<section class="hero" style="padding-top:6rem">
+  <div class="foto" role="img" aria-label="Barbero haciendo un corte en una barbería"></div>
+  <div class="cont">
+    <span class="pill" id="pillAbierto"><span class="dot"></span><span>…</span></span>
+    <h1 class="nNegocio">Barbería</h1>
+    <p class="esl" id="eslogan">Cortes con estilo, sin esperar</p>
+    <div class="acc">
+      <a href="#reservar" class="btn btn-rojo">✂️ Reservar cita</a>
+      <a href="#" class="btn btn-borde linkWA">💬 WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<section id="servicios">
+  <div class="cont">
+    <div class="titulo"><div><div class="kicker">Lo que hacemos</div><h2>Servicios y precios</h2></div></div>
+    <div class="servicios" id="listaServicios"><div class="vacio">Cargando…</div></div>
+  </div>
+</section>
+
+<section id="reservar" style="background:linear-gradient(180deg,transparent,#141416 20%,#141416 80%,transparent)">
+  <div class="cont" style="max-width:640px">
+    <div class="titulo"><div><div class="kicker">En menos de un minuto</div><h2>Reserva tu cita</h2></div></div>
+    <div class="card" id="wizard">
+      <div class="pasos"><span></span><span></span><span></span><span></span></div>
+      <div id="paso"></div>
+    </div>
+  </div>
+</section>
+
+<section id="mis-citas" class="soloSesion oculto">
+  <div class="cont" style="max-width:640px">
+    <div class="titulo"><div><div class="kicker">Tu cuenta</div><h2>Mis citas</h2></div></div>
+    <div class="lista" id="listaMisCitas"></div>
+  </div>
+</section>
+
+<section id="ubicacion">
+  <div class="cont">
+    <div class="titulo"><div><div class="kicker">Visítanos</div><h2>Horario y ubicación</h2></div></div>
+    <div class="info">
+      <div class="card horario" id="tablaHorario"></div>
+      <div class="card">
+        <p id="direccion" style="margin-bottom:.8rem">…</p>
+        <iframe class="mapa" id="mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa"></iframe>
+        <a class="btn btn-borde" id="linkMaps" target="_blank" rel="noopener" style="margin-top:.8rem;width:100%">📍 Cómo llegar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="cont">
+    <div>© <span id="anio"></span> <span class="nNegocio">Barbería</span>. Todos los derechos reservados.</div>
+    <div>Foto: “Jorj Barbershop In Iran” por jorj.barber (Flickr), dominio público CC0 1.0.</div>
+    <div><a href="admin.html">Acceso para el personal</a> · Hecho por Slaris</div>
+  </div>
+</footer>
+
+<a class="wa-flot linkWA" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9 1.9 1.9 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.4 3.6C18.1 1.3 15.1 0 12 0 5.4 0 .1 5.3.1 11.9c0 2.1.6 4.2 1.6 6L0 24l6.3-1.6c1.8 1 3.7 1.5 5.7 1.5 6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.4z"/></svg>
+</a>
+
+<!-- Modal de cuenta -->
+<div class="modal oculto" id="modalAuth">
+  <div class="caja">
+    <button class="x" onclick="cerrarAuth()">×</button>
+    <h2 style="font-size:2rem">Tu cuenta</h2>
+    <p class="mut" style="font-size:.9rem">Crea tu cuenta una vez y reserva en segundos.</p>
+    <div class="tabs-auth"><button id="tabReg" class="act" onclick="modoAuth('reg')">Crear cuenta</button><button id="tabLog" onclick="modoAuth('log')">Iniciar sesión</button></div>
+    <form id="formAuth">
+      <div id="camposReg">
+        <label>Nombre completo</label><input id="aNombre" autocomplete="name" placeholder="Ej. Juan Pérez">
+        <label>Teléfono (WhatsApp, 10 dígitos)</label><input id="aTel" inputmode="tel" autocomplete="tel" placeholder="5512345678">
+      </div>
+      <label>Correo</label><input id="aEmail" type="email" autocomplete="email" required>
+      <label>Contraseña</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
+      <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem" id="btnAuth">Crear cuenta</button>
+      <button type="button" class="mut" style="width:100%;margin-top:.8rem;font-size:.85rem" id="btnOlvide" onclick="olvide()">¿Olvidaste tu contraseña?</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal de perfil -->
+<div class="modal oculto" id="modalPerfil">
+  <div class="caja">
+    <button class="x" onclick="document.getElementById('modalPerfil').classList.add('oculto')">×</button>
+    <h2 style="font-size:2rem">Mis datos</h2>
+    <p class="mut" style="font-size:.9rem">La barbería usa estos datos para confirmar tu cita.</p>
+    <form id="formPerfil">
+      <label>Nombre completo</label><input id="pNombre" required>
+      <label>Teléfono (WhatsApp, 10 dígitos)</label><input id="pTel" inputmode="tel" required>
+      <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+let CFG = null, SERVICIOS = [], USER = null, PERFIL = null;
+const R = { servicio: null, fecha: null, hora: null, notas: "" }; // estado de la reserva
+let pasoActual = 1, despuesDeAuth = null;
+const $ = (id) => document.getElementById(id);
+$("anio").textContent = new Date().getFullYear();
+
+// ---------- Carga inicial ----------
+async function init() {
+  const [{ data: cfg }, { data: serv }] = await Promise.all([
+    sb.from("barb_config").select("*").eq("id", 1).single(),
+    sb.from("barb_servicios").select("*").eq("activo", true).order("orden"),
+  ]);
+  CFG = cfg; SERVICIOS = serv || [];
+  pintarNegocio(); pintarServicios(); pintarPaso();
+  const { data: { session } } = await sb.auth.getSession();
+  await alCambiarSesion(session);
+  sb.auth.onAuthStateChange((_e, s) => setTimeout(() => alCambiarSesion(s), 0));
+}
+
+function pintarNegocio() {
+  document.title = `${CFG.nombre_negocio} · Reserva tu cita`;
+  document.querySelectorAll(".nNegocio").forEach((e) => (e.textContent = CFG.nombre_negocio));
+  $("eslogan").textContent = CFG.eslogan || "";
+  const est = estadoAbierto(CFG.horario);
+  $("pillAbierto").className = `pill ${est.abierto ? "on" : "off"}`;
+  $("pillAbierto").lastElementChild.textContent = est.texto;
+  document.querySelectorAll(".linkWA").forEach((a) => { a.href = linkWA(CFG.whatsapp, `Hola ${CFG.nombre_negocio}, quiero información para un corte 💈`); a.target = "_blank"; });
+  const hoy = ahoraCDMX().dow;
+  $("tablaHorario").innerHTML = "<h3 style='font-size:1.5rem;margin-bottom:.5rem'>Horario</h3>" +
+    [1, 2, 3, 4, 5, 6, 0].map((d) => { const r = CFG.horario[String(d)];
+      return `<div class="${d === hoy ? "hoy" : ""}"><span>${DIAS[d]}</span><span>${r ? `${h12(r[0])} – ${h12(r[1])}` : "Cerrado"}</span></div>`; }).join("");
+  $("direccion").textContent = CFG.direccion;
+  const q = encodeURIComponent(CFG.direccion);
+  $("mapa").src = `https://maps.google.com/maps?q=${q}&z=16&output=embed`;
+  $("linkMaps").href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+}
+
+function pintarServicios() {
+  $("listaServicios").innerHTML = SERVICIOS.map((s) => `
+    <div class="card serv" onclick="elegirServicio('${s.id}', true)">
+      <div><h3>${esc(s.nombre)}</h3><div class="mut" style="font-size:.88rem">${esc(s.descripcion || "")}</div></div>
+      <div class="precio">${dinero(s.precio)}<small>${s.duracion_min} min</small></div>
+    </div>`).join("") || '<div class="vacio">Pronto publicaremos los servicios.</div>';
+}
+
+// ---------- Sesión ----------
+async function alCambiarSesion(session) {
+  USER = session?.user || null; PERFIL = null;
+  if (USER) {
+    const { data } = await sb.from("barb_perfiles").select("*").eq("id", USER.id).maybeSingle();
+    PERFIL = data;
+    if (!PERFIL && USER.user_metadata?.barb_nombre) { // se registró y confirmó su correo después
+      const { data: p } = await sb.from("barb_perfiles").insert({ id: USER.id, nombre: USER.user_metadata.barb_nombre, telefono: USER.user_metadata.barb_tel }).select().single();
+      PERFIL = p;
+    }
+  }
+  document.querySelectorAll(".soloSesion").forEach((e) => e.classList.toggle("oculto", !USER));
+  $("zonaUser").innerHTML = USER
+    ? `<div class="menu-user"><button class="btn btn-borde btn-chico" onclick="this.nextElementSibling.classList.toggle('oculto')">👤 ${esc((PERFIL?.nombre || USER.email).split(" ")[0])} ▾</button>
+       <div class="drop oculto"><a href="#mis-citas">📅 Mis citas</a><button onclick="abrirPerfil()">✏️ Mis datos</button><button onclick="salir()">🚪 Cerrar sesión</button></div></div>`
+    : `<button class="btn btn-rojo btn-chico" onclick="abrirAuth()">Entrar</button>`;
+  if (USER) cargarMisCitas();
+  if (USER && despuesDeAuth) { const f = despuesDeAuth; despuesDeAuth = null; f(); }
+}
+
+function abrirAuth(modo = "reg") { modoAuth(modo); $("modalAuth").classList.remove("oculto"); }
+function cerrarAuth() { $("modalAuth").classList.add("oculto"); despuesDeAuth = null; }
+let MODO = "reg";
+function modoAuth(m) {
+  MODO = m;
+  $("tabReg").classList.toggle("act", m === "reg"); $("tabLog").classList.toggle("act", m === "log");
+  $("camposReg").classList.toggle("oculto", m !== "reg"); $("btnOlvide").classList.toggle("oculto", m === "reg");
+  $("btnAuth").textContent = m === "reg" ? "Crear cuenta" : "Entrar";
+  $("aPass").autocomplete = m === "reg" ? "new-password" : "current-password";
+}
+$("formAuth").onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $("aEmail").value.trim(), password = $("aPass").value, btn = $("btnAuth");
+  btn.disabled = true;
+  try {
+    if (MODO === "reg") {
+      const nombre = $("aNombre").value.trim(), tel = $("aTel").value.replace(/\D/g, "");
+      if (nombre.length < 2) throw new Error("Escribe tu nombre");
+      if (tel.length !== 10) throw new Error("El teléfono debe tener 10 dígitos");
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { barb_nombre: nombre, barb_tel: tel }, emailRedirectTo: location.href.split("#")[0] } });
+      if (error) throw error;
+      if (!data.session) { toast("Te enviamos un correo para confirmar tu cuenta. Ábrelo y regresa aquí.", "info"); cerrarAuth(); return; }
+      await sb.from("barb_perfiles").upsert({ id: data.user.id, nombre, telefono: tel });
+      toast("¡Cuenta creada! 🎉");
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      toast("¡Bienvenido de vuelta!");
+    }
+    $("modalAuth").classList.add("oculto");
+  } catch (err) { toast(errTxt(err), "error"); }
+  finally { btn.disabled = false; }
+};
+async function olvide() {
+  const email = $("aEmail").value.trim();
+  if (!email) return toast("Escribe tu correo primero", "error");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
+  toast(error ? errTxt(error) : "Te enviamos un correo para cambiar tu contraseña", error ? "error" : "info");
+}
+async function salir() { await sb.auth.signOut(); toast("Sesión cerrada", "info"); }
+function abrirPerfil() {
+  $("pNombre").value = PERFIL?.nombre || ""; $("pTel").value = PERFIL?.telefono || "";
+  $("modalPerfil").classList.remove("oculto");
+}
+$("formPerfil").onsubmit = async (e) => {
+  e.preventDefault();
+  const nombre = $("pNombre").value.trim(), telefono = $("pTel").value.replace(/\D/g, "");
+  if (telefono.length !== 10) return toast("El teléfono debe tener 10 dígitos", "error");
+  const { data, error } = await sb.from("barb_perfiles").upsert({ id: USER.id, nombre, telefono }).select().single();
+  if (error) return toast(errTxt(error), "error");
+  PERFIL = data; $("modalPerfil").classList.add("oculto"); toast("Datos guardados");
+  alCambiarSesion((await sb.auth.getSession()).data.session);
+};
+
+// ---------- Reserva paso a paso ----------
+function elegirServicio(id, scroll) {
+  R.servicio = SERVICIOS.find((s) => s.id === id); R.hora = null;
+  if (!R.fecha) R.fecha = proximosDias().find((d) => d.abierto)?.iso;
+  pasoActual = 2; pintarPaso();
+  if (scroll) $("reservar").scrollIntoView();
+}
+function proximosDias() {
+  const out = [], base = new Date();
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(base.getTime() + i * 864e5), iso = diaISO(d);
+    const dow = new Date(iso + "T12:00:00").getDay();
+    out.push({ iso, dow, abierto: !!CFG.horario[String(dow)], d });
+  }
+  return out;
+}
+function barraPasos() { document.querySelectorAll(".pasos span").forEach((s, i) => s.classList.toggle("ok", i < pasoActual)); }
+
+async function pintarPaso() {
+  barraPasos();
+  const P = $("paso");
+  if (pasoActual === 1) {
+    P.innerHTML = `<h3 style="font-size:1.6rem;margin-bottom:.8rem">1. ¿Qué te vas a hacer?</h3>
+      <div class="chips">${SERVICIOS.map((s) => `<button class="chip ${R.servicio?.id === s.id ? "sel" : ""}" onclick="elegirServicio('${s.id}')">${esc(s.nombre)}<small>${dinero(s.precio)} · ${s.duracion_min} min</small></button>`).join("")}</div>`;
+  } else if (pasoActual === 2) {
+    const dias = proximosDias();
+    P.innerHTML = `<h3 style="font-size:1.6rem">2. Elige día y hora</h3>
+      <p class="mut" style="margin-bottom:.8rem;font-size:.9rem">${esc(R.servicio.nombre)} · ${R.servicio.duracion_min} min · <a href="#" onclick="pasoActual=1;pintarPaso();return false">cambiar</a></p>
+      <div class="dias">${dias.map((d, i) => `<button class="chip ${d.iso === R.fecha ? "sel" : ""} ${d.abierto ? "" : "cerrado"}" onclick="R.fecha='${d.iso}';R.hora=null;pintarPaso()">
+        ${i === 0 ? "Hoy" : i === 1 ? "Mañana" : DIAS[d.dow].slice(0, 3)}<small>${Number(d.iso.slice(8))} ${new Date(d.iso + "T12:00").toLocaleDateString("es-MX", { month: "short" })}</small></button>`).join("")}</div>
+      <div id="horas" style="margin-top:1rem"><div class="vacio">Buscando horarios…</div></div>`;
+    const { data, error } = await sb.rpc("barb_disponibilidad", { p_fecha: R.fecha, p_servicio: R.servicio.id });
+    const H = $("horas"); if (!H) return;
+    if (error) { H.innerHTML = `<div class="vacio">${esc(errTxt(error))}</div>`; return; }
+    H.innerHTML = data?.length
+      ? `<div class="horas">${data.map((x) => `<button class="chip" onclick="R.hora='${x.inicio}';pasoActual=3;pintarPaso()">${fHora(x.inicio)}</button>`).join("")}</div>`
+      : `<div class="vacio">No hay horarios libres este día. Prueba otro 👆</div>`;
+  } else if (pasoActual === 3) {
+    const fin = new Date(new Date(R.hora).getTime() + R.servicio.duracion_min * 6e4);
+    P.innerHTML = `<h3 style="font-size:1.6rem">3. Confirma tu cita</h3>
+      <div class="resumen">
+        <div><span class="mut">Servicio</span><b>${esc(R.servicio.nombre)}</b></div>
+        <div><span class="mut">Día</span><b>${fFecha(R.hora)}</b></div>
+        <div><span class="mut">Hora</span><b>${fHora(R.hora)} – ${fHora(fin)}</b></div>
+        <div><span class="mut">Precio</span><b>${dinero(R.servicio.precio)}</b></div>
+        ${PERFIL ? `<div><span class="mut">A nombre de</span><b>${esc(PERFIL.nombre)}</b></div>` : ""}
+      </div>
+      <label>Notas para el barbero (opcional)</label>
+      <textarea id="notas" rows="2" maxlength="300" placeholder="Ej. degradado bajo, dejar arriba largo">${esc(R.notas)}</textarea>
+      <div style="display:flex;gap:.6rem;margin-top:1rem">
+        <button class="btn btn-borde" onclick="pasoActual=2;pintarPaso()">← Atrás</button>
+        <button class="btn btn-rojo" style="flex:1" id="btnConfirmar" onclick="confirmar()">Confirmar cita</button>
+      </div>`;
+  }
+}
+
+async function confirmar() {
+  R.notas = $("notas")?.value || "";
+  if (!USER) { despuesDeAuth = () => { pasoActual = 3; pintarPaso(); $("reservar").scrollIntoView(); }; return abrirAuth("reg"); }
+  if (!PERFIL) { toast("Primero completa tu nombre y teléfono", "info"); return abrirPerfil(); }
+  const btn = $("btnConfirmar"); btn.disabled = true; btn.textContent = "Reservando…";
+  const { data, error } = await sb.rpc("barb_reservar", { p_servicio: R.servicio.id, p_inicio: R.hora, p_notas: R.notas || null });
+  if (error) { toast(errTxt(error), "error"); pasoActual = 2; return pintarPaso(); }
+  pasoActual = 4; barraPasos();
+  const c = data;
+  const msg = `Hola ${CFG.nombre_negocio} 👋 Acabo de reservar:\n✂️ ${c.servicio_nombre}\n📅 ${fFecha(c.inicio)}\n🕐 ${fHora(c.inicio)}\n👤 ${c.nombre}\n¡Nos vemos!`;
+  $("paso").innerHTML = `<div class="exito">
+      <div class="check">✓</div>
+      <h3 style="font-size:2rem">¡Cita confirmada!</h3>
+      <p class="mut">${fFecha(c.inicio)} · ${fHora(c.inicio)}</p>
+      <div class="btns">
+        <a class="btn btn-wa" target="_blank" rel="noopener" href="${linkWA(CFG.whatsapp, msg)}">💬 Avisar por WhatsApp</a>
+        <a class="btn btn-borde" target="_blank" rel="noopener" href="${calCliente(c)}">📅 Agregar a mi Google Calendar</a>
+        <button class="btn btn-borde" onclick="R.servicio=null;R.hora=null;R.notas='';pasoActual=1;pintarPaso()">Reservar otra</button>
+      </div></div>`;
+  cargarMisCitas();
+}
+const calCliente = (c) => linkGoogleCal({ titulo: `💈 ${c.servicio_nombre} · ${CFG.nombre_negocio}`, inicio: c.inicio, fin: c.fin, detalles: `Tu cita en ${CFG.nombre_negocio}. WhatsApp: https://wa.me/${telWA(CFG.whatsapp)}`, lugar: CFG.direccion });
+
+// ---------- Mis citas ----------
+async function cargarMisCitas() {
+  const { data } = await sb.from("barb_citas").select("*").eq("cliente_id", USER.id).order("inicio", { ascending: false }).limit(30);
+  const ahora = Date.now(), prox = (data || []).filter((c) => c.estado === "confirmada" && new Date(c.fin) > ahora).reverse();
+  const pas = (data || []).filter((c) => !prox.includes(c)).slice(0, 8);
+  const item = (c, futura) => `<div class="card cita">
+      <div class="fila"><div><h3 style="font-size:1.4rem">${esc(c.servicio_nombre)}</h3>
+        <div class="mut">${fFecha(c.inicio)} · ${fHora(c.inicio)}</div></div>
+        <span class="estado e-${c.estado}">${c.estado.replace("_", " ")}</span></div>
+      ${futura ? `<div class="acc">
+        <a class="btn btn-wa btn-chico" target="_blank" rel="noopener" href="${linkWA(CFG.whatsapp, `Hola, sobre mi cita del ${fFecha(c.inicio)} a las ${fHora(c.inicio)} (${c.servicio_nombre})…`)}">💬 WhatsApp</a>
+        <a class="btn btn-borde btn-chico" target="_blank" rel="noopener" href="${calCliente(c)}">📅 Calendar</a>
+        <button class="btn btn-borde btn-chico" onclick="reagendar('${c.id}','${c.servicio_id}')">🔁 Cambiar hora</button>
+        <button class="btn btn-borde btn-chico" style="color:#ff6b7a" onclick="cancelar('${c.id}')">✕ Cancelar</button></div>` : ""}
+    </div>`;
+  $("listaMisCitas").innerHTML = (prox.length ? prox.map((c) => item(c, true)).join("") : `<div class="card vacio">No tienes citas próximas. <a href="#reservar">Reserva una</a></div>`)
+    + (pas.length ? `<h3 class="mut" style="font-size:1.2rem;margin-top:1rem">Historial</h3>` + pas.map((c) => item(c, false)).join("") : "");
+}
+async function cancelar(id) {
+  if (!confirm("¿Seguro que quieres cancelar esta cita?")) return;
+  const { error } = await sb.rpc("barb_cancelar", { p_id: id });
+  if (error) return toast(errTxt(error), "error");
+  toast("Cita cancelada. ¡Te esperamos pronto!", "info"); cargarMisCitas(); if (pasoActual === 2) pintarPaso();
+}
+async function reagendar(id, servicioId) {
+  if (!confirm("Para cambiar la hora cancelamos esta cita y eliges una nueva. ¿Continuar?")) return;
+  const { error } = await sb.rpc("barb_cancelar", { p_id: id });
+  if (error) return toast(errTxt(error), "error");
+  cargarMisCitas(); elegirServicio(servicioId, true); toast("Elige tu nuevo horario", "info");
+}
+
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu-user")) document.querySelectorAll(".menu-user .drop").forEach((d) => d.classList.add("oculto")); });
+init().catch((e) => toast("No se pudo cargar: " + errTxt(e), "error"));
+</script>
+</body>

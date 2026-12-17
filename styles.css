@@ -1,0 +1,54 @@
+:root{
+  --bg:#0f0f10; --card:#1a1a1c; --card2:#232326; --line:#2e2e33;
+  --txt:#f3ece0; --mut:#a39d93; --rojo:#d72638; --rojo2:#b81d2e; --verde:#2fbf71; --ambar:#f0a500; --azul:#4f8cff;
+  --r:14px; --sh:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.04em;font-weight:400;line-height:1.05}
+a{color:inherit}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--rojo)}
+label{display:block;font-size:.85rem;color:var(--mut);margin:.8rem 0 .3rem}
+.cont{max-width:1080px;margin:0 auto;padding:0 1.1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.3rem;border-radius:999px;font-weight:600;text-decoration:none;transition:transform .15s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-rojo{background:var(--rojo);color:#fff}.btn-rojo:hover{background:var(--rojo2)}
+.btn-borde{border:1px solid var(--line);background:var(--card)}.btn-borde:hover{border-color:var(--mut)}
+.btn-wa{background:#25d366;color:#08311a}
+.btn-chico{padding:.45rem .8rem;font-size:.85rem}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .75rem;border-radius:999px;font-size:.8rem;font-weight:600;background:var(--card2)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.pill.on .dot{background:var(--verde);box-shadow:0 0 0 4px rgba(47,191,113,.2)}
+.pill.off .dot{background:var(--rojo)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem}
+.mut{color:var(--mut)}
+.oculto{display:none!important}
+.poste{height:6px;background:repeating-linear-gradient(-45deg,var(--rojo) 0 14px,var(--txt) 14px 28px,#2a4d9b 28px 42px,var(--txt) 42px 56px);background-size:79px 100%;animation:poste 3s linear infinite}
+@keyframes poste{to{background-position:79px 0}}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:60;backdrop-filter:blur(4px)}
+.modal .caja{background:var(--card);width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:1.4rem;max-height:92vh;overflow:auto;animation:sube .25s}
+@media(min-width:600px){.modal{align-items:center}.modal .caja{border-radius:20px}}
+@keyframes sube{from{transform:translateY(30px);opacity:0}}
+.tabs-auth{display:flex;background:var(--card2);border-radius:999px;padding:4px;margin:1rem 0}
+.tabs-auth button{flex:1;padding:.55rem;border-radius:999px;font-weight:600;color:var(--mut)}
+.tabs-auth button.act{background:var(--rojo);color:#fff}
+.x{float:right;font-size:1.5rem;line-height:1;color:var(--mut)}
+
+/* Toasts */
+#toasts{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:.5rem;width:min(92vw,420px)}
+.toast{background:var(--card2);border-left:4px solid var(--verde);padding:.8rem 1rem;border-radius:10px;box-shadow:var(--sh);transition:opacity .4s,transform .4s;font-size:.92rem}
+.toast.error{border-color:var(--rojo)}.toast.info{border-color:var(--azul)}
+.toast.fuera{opacity:0;transform:translateY(-10px)}
+
+.estado{font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.e-confirmada{background:rgba(47,191,113,.15);color:var(--verde)}
+.e-cancelada{background:rgba(215,38,56,.15);color:#ff6b7a}
+.e-completada{background:rgba(79,140,255,.15);color:var(--azul)}
+.e-no_asistio{background:rgba(240,165,0,.15);color:var(--ambar)}
+.vacio{text-align:center;color:var(--mut);padding:2rem 1rem}

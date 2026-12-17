@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · Barbería</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0f10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="img/favicon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/icono.png">
+<style>
+.login{min-height:100vh;display:grid;place-items:center;padding:1rem}
+.login .card{width:100%;max-width:380px}
+header.bar{position:sticky;top:0;z-index:40;background:rgba(15,15,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.bar .cont{display:flex;align-items:center;justify-content:space-between;height:58px;gap:.6rem}
+header.bar h1{font-size:1.5rem}
+.rol{font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:6px;background:var(--rojo);color:#fff;vertical-align:middle;margin-left:.4rem;font-family:Inter;letter-spacing:.05em}
+.tabs{display:flex;gap:.3rem;overflow-x:auto;padding:.7rem 0;scrollbar-width:none;position:sticky;top:58px;background:var(--bg);z-index:30}
+.tabs button{padding:.5rem .9rem;border-radius:999px;font-weight:600;font-size:.88rem;color:var(--mut);white-space:nowrap;border:1px solid transparent}
+.tabs button.act{background:var(--card2);color:var(--txt);border-color:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.4rem 0 1rem}
+.stat{padding:.8rem}
+.stat b{font-family:"Bebas Neue";font-size:2rem;display:block;line-height:1}
+.stat span{font-size:.75rem;color:var(--mut)}
+.proxima{display:flex;align-items:center;gap:1rem;border-left:4px solid var(--rojo);margin-bottom:1rem}
+.proxima .cuenta{font-family:"Bebas Neue";font-size:2.4rem;color:var(--rojo);line-height:1;min-width:80px;text-align:center}
+.navdia{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+.navdia input{flex:1}
+.cita{display:grid;grid-template-columns:64px 1fr;gap:.8rem;align-items:start}
+.cita .hora{font-family:"Bebas Neue";font-size:1.4rem;line-height:1.1;text-align:center;padding-top:.15rem}
+.cita .hora small{display:block;font-family:Inter;font-size:.7rem;color:var(--mut)}
+.cita h3{font-size:1.35rem}
+.cita .acc{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.cita.nueva{animation:brillo 2s 2}
+@keyframes brillo{50%{border-color:var(--verde);box-shadow:0 0 0 3px rgba(47,191,113,.25)}}
+.lista{display:grid;gap:.6rem}
+.grupo-dia{font-family:"Bebas Neue";font-size:1.4rem;color:var(--mut);margin:1.2rem 0 .5rem}
+#vistaPanel>.cont{padding-bottom:6rem}
+.fab{position:fixed;right:1rem;bottom:1rem;z-index:50;box-shadow:var(--sh)}
+.fila-form{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.dia-h{display:grid;grid-template-columns:110px auto 1fr 1fr;gap:.5rem;align-items:center;padding:.4rem 0;border-bottom:1px dashed var(--line)}
+.dia-h input[type=checkbox]{width:20px;height:20px;accent-color:var(--rojo)}
+.serv-ed{display:grid;gap:.5rem;padding:1rem}
+.serv-ed .g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.5rem}
+code.url{display:block;word-break:break-all;background:var(--card2);padding:.7rem;border-radius:10px;font-size:.78rem;margin:.6rem 0}
+ol.pasos-g{padding-left:1.2rem;display:grid;gap:.4rem;font-size:.92rem}
+table.roles{width:100%;border-collapse:collapse;font-size:.9rem}
+table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--line);text-align:left}
+.aviso{background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.35);border-radius:12px;padding:.8rem 1rem;font-size:.88rem;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<div class="poste"></div>
+
+<!-- LOGIN -->
+<div class="login" id="vistaLogin">
+  <div class="card">
+    <h1 style="font-size:2.4rem">Panel de la barbería</h1>
+    <p class="mut" style="font-size:.9rem">Solo para la dueña y los desarrolladores.</p>
+    <form id="formLogin">
+      <label>Correo</label><input id="lEmail" type="email" autocomplete="email" required>
+      <label>Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
+      <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Entrar</button>
+    </form>
+    <p class="mut" style="font-size:.8rem;margin-top:1rem">¿No tienes cuenta? Regístrate en <a href="index.html">la página de clientes</a> y pide al desarrollador que te dé acceso.</p>
+  </div>
+</div>
+
+<!-- SIN ACCESO -->
+<div class="login oculto" id="vistaSinAcceso">
+  <div class="card" style="text-align:center">
+    <h2 style="font-size:2rem">Sin acceso al panel</h2>
+    <p class="mut" style="margin:.6rem 0 1rem">Tu cuenta (<b id="correoSin"></b>) es de cliente. Pide al desarrollador que la registre como dueña.</p>
+    <a href="index.html" class="btn btn-borde">Ir a la página de clientes</a>
+    <button class="btn btn-rojo" style="margin-top:.6rem" onclick="salir()">Cerrar sesión</button>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div class="oculto" id="vistaPanel">
+  <header class="bar"><div class="cont">
+    <h1><span id="nNegocio">Barbería</span><span class="rol" id="badgeRol">DUEÑA</span></h1>
+    <div style="display:flex;gap:.4rem">
+      <button class="btn btn-borde btn-chico" id="btnAvisos" onclick="activarAvisos()">🔔</button>
+      <button class="btn btn-borde btn-chico" onclick="salir()">Salir</button>
+    </div>
+  </div></header>
+  <div class="cont">
+    <nav class="tabs" id="tabs">
+      <button data-t="hoy" class="act">📅 Agenda</button>
+      <button data-t="proximas">⏭️ Próximas</button>
+      <button data-t="historial">🗂️ Historial</button>
+      <button data-t="google">🟦 Google Calendar</button>
+      <button data-t="servicios">✂️ Servicios</button>
+      <button data-t="ajustes">⚙️ Ajustes</button>
+      <button data-t="dev" class="soloDev oculto">🛠️ Desarrollador</button>
+    </nav>
+
+    <!-- AGENDA -->
+    <div data-v="hoy">
+      <div id="avisoNotif" class="aviso oculto">🔔 Activa los avisos para que te llegue una notificación cuando alguien reserve o cancele, y 30 y 10 minutos antes de cada cita. <button class="btn btn-rojo btn-chico" style="margin-top:.5rem" onclick="activarAvisos()">Activar avisos</button></div>
+      <div class="stats">
+        <div class="card stat"><b id="sCitas">0</b><span>citas hoy</span></div>
+        <div class="card stat"><b id="sIngreso">$0</b><span>estimado hoy</span></div>
+        <div class="card stat"><b id="sSemana">0</b><span>próx. 7 días</span></div>
+      </div>
+      <div id="proxima"></div>
+      <div class="navdia">
+        <button class="btn btn-borde btn-chico" onclick="moverDia(-1)">‹</button>
+        <input type="date" id="fechaAgenda">
+        <button class="btn btn-borde btn-chico" onclick="moverDia(1)">›</button>
+        <button class="btn btn-borde btn-chico" onclick="irHoy()">Hoy</button>
+      </div>
+      <div class="lista" id="listaDia"></div>
+    </div>
+
+    <div data-v="proximas" class="oculto"><div id="listaProx"></div></div>
+
+    <div data-v="historial" class="oculto">
+      <div class="chips" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem" id="filtrosHist"></div>
+      <div id="listaHist"></div>
+    </div>
+
+    <!-- GOOGLE CALENDAR -->
+    <div data-v="google" class="oculto">
+      <div class="card" style="margin-bottom:1rem">
+        <h2 style="font-size:1.8rem">Ver las citas en Google Calendar</h2>
+        <p class="mut" style="font-size:.9rem;margin:.4rem 0">Suscribe tu Google Calendar a este enlace privado. Las citas nuevas aparecen solas, con el nombre del cliente, servicio, teléfono y un aviso 30 minutos antes.</p>
+        <code class="url" id="urlIcal">…</code>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-rojo btn-chico" onclick="copiar(URL_ICAL)">📋 Copiar enlace</button>
+          <a class="btn btn-borde btn-chico" id="btnAbrirGcal" target="_blank" rel="noopener">Abrir en Google Calendar</a>
+          <button class="btn btn-borde btn-chico" onclick="regenerarToken()">🔄 Cambiar enlace</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.4rem;margin-bottom:.5rem">Cómo conectarlo (una sola vez, en computadora)</h3>
+        <ol class="pasos-g">
+          <li>Abre <b>calendar.google.com</b> con la cuenta de la dueña.</li>
+          <li>A la izquierda, junto a <b>“Otros calendarios”</b>, toca <b>+</b> → <b>“Desde URL”</b>.</li>
+          <li>Pega el enlace de arriba y toca <b>“Agregar calendario”</b>.</li>
+          <li>Listo: aparece “Citas <span class="nNeg2"></span>” en la computadora y en la app de Google Calendar del celular.</li>
+        </ol>
+        <p class="aviso" style="margin-top:1rem">⏱️ Google actualiza los calendarios suscritos cada pocas horas, no al instante. Para verla <b>en ese momento</b>, cada cita tiene el botón <b>📅</b> que la agrega directo a Google Calendar, y este panel te avisa al momento con notificación.</p>
+      </div>
+    </div>
+
+    <!-- SERVICIOS -->
+    <div data-v="servicios" class="oculto">
+      <div class="lista" id="listaServ"></div>
+      <button class="btn btn-borde" style="width:100%;margin-top:.8rem" onclick="nuevoServicio()">+ Agregar servicio</button>
+    </div>
+
+    <!-- AJUSTES -->
+    <div data-v="ajustes" class="oculto">
+      <form class="card" id="formAjustes">
+        <h2 style="font-size:1.8rem">Datos del negocio</h2>
+        <label>Nombre</label><input id="cNombre" required>
+        <label>Frase (eslogan)</label><input id="cEslogan">
+        <label>WhatsApp de la barbería (con 52, ej. 525512345678)</label><input id="cWA" inputmode="tel" required>
+        <label>Dirección</label><input id="cDir">
+        <div class="fila-form">
+          <div><label>Citas cada (min)</label><input id="cIntervalo" type="number" min="10" max="120" step="5"></div>
+          <div><label>Cancelar hasta (horas antes)</label><input id="cCancelar" type="number" min="0" max="72"></div>
+        </div>
+        <h3 style="font-size:1.4rem;margin:1.2rem 0 .3rem">Horario</h3>
+        <div id="editHorario"></div>
+        <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Guardar ajustes</button>
+      </form>
+    </div>
+
+    <!-- DESARROLLADOR -->
+    <div data-v="dev" class="oculto">
+      <div class="card" style="margin-bottom:1rem">
+        <h2 style="font-size:1.8rem">Cuentas con acceso al panel</h2>
+        <p class="mut" style="font-size:.88rem;margin:.3rem 0 .8rem"><b>Desarrollador</b>: todo, incluido dar accesos. <b>Dueña</b>: citas, servicios, ajustes y Google Calendar. Las demás cuentas son clientes.</p>
+        <table class="roles"><thead><tr><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody id="tablaRoles"></tbody></table>
+        <form id="formRol" style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;margin-top:1rem">
+          <input id="rEmail" type="email" placeholder="correo@ejemplo.com" required>
+          <select id="rRol" style="width:auto"><option value="duena">Dueña</option><option value="dev">Desarrollador</option></select>
+          <button class="btn btn-rojo btn-chico">Dar acceso</button>
+        </form>
+        <p class="mut" style="font-size:.8rem;margin-top:.6rem">La persona entra con ese correo y su contraseña (si no tiene cuenta, se registra primero en la página de clientes).</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.4rem">Info técnica</h3>
+        <p class="mut" style="font-size:.85rem">Supabase: <code id="infoSb"></code><br>Tablas: barb_citas, barb_servicios, barb_config, barb_perfiles, barb_roles, barb_secretos<br>Función iCal: barberia-ical</p>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-rojo fab" onclick="abrirNueva()">+ Nueva cita</button>
+</div>
+
+<!-- Modal nueva cita -->
+<div class="modal oculto" id="modalNueva">
+  <div class="caja">
+    <button class="x" onclick="$('modalNueva').classList.add('oculto')">×</button>
+    <h2 style="font-size:2rem">Nueva cita</h2>
+    <p class="mut" style="font-size:.88rem">Para clientes que llaman o llegan sin reservar.</p>
+    <form id="formNueva">
+      <label>Nombre del cliente</label><input id="nNombre" required>
+      <label>Teléfono (10 dígitos)</label><input id="nTel" inputmode="tel" required>
+      <label>Servicio</label><select id="nServ" required></select>
+      <div class="fila-form">
+        <div><label>Día</label><input id="nFecha" type="date" required></div>
+        <div><label>Hora</label><input id="nHora" type="time" step="300" required></div>
+      </div>
+      <label>Notas</label><input id="nNotas">
+      <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Guardar cita</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let CFG, ROL, SERVS = [], CITAS = [], URL_ICAL = "", canal = null, nuevasIds = new Set();
+let diaAgenda = diaISO(new Date()), filtroHist = "todas";
+
+// ---------- Sesión y rol ----------
+$("formLogin").onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+  if (error) toast(errTxt(error), "error");
+};
+async function salir() { if (canal) sb.removeChannel(canal); await sb.auth.signOut(); location.reload(); }
+sb.auth.onAuthStateChange((ev, s) => setTimeout(() => arrancar(s), 0));
+let arrancado = false;
+async function arrancar(session) {
+  if (!session) { mostrar("vistaLogin"); arrancado = false; return; }
+  if (arrancado) return; arrancado = true;
+  const { data: rol } = await sb.rpc("barb_mi_rol");
+  ROL = rol;
+  if (ROL !== "dev" && ROL !== "duena") { $("correoSin").textContent = session.user.email; mostrar("vistaSinAcceso"); return; }
+  mostrar("vistaPanel");
+  $("badgeRol").textContent = ROL === "dev" ? "DESARROLLADOR" : "DUEÑA";
+  document.querySelectorAll(".soloDev").forEach((e) => e.classList.toggle("oculto", ROL !== "dev"));
+  await Promise.all([cargarConfig(), cargarServicios()]);
+  await cargarCitas();
+  suscribir();
+  revisarPermisoNotif();
+  setInterval(() => { pintarProxima(); recordatorios(); }, 30000);
+  setInterval(cargarCitas, 5 * 60000);
+}
+function mostrar(id) { ["vistaLogin", "vistaSinAcceso", "vistaPanel"].forEach((v) => $(v).classList.toggle("oculto", v !== id)); }
+
+// ---------- Pestañas ----------
+$("tabs").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("act", x === b));
+  document.querySelectorAll("[data-v]").forEach((v) => v.classList.toggle("oculto", v.dataset.v !== b.dataset.t));
+  ({ proximas: pintarProximas, historial: cargarHistorial, google: cargarIcal, servicios: pintarServicios, ajustes: pintarAjustes, dev: cargarRoles })[b.dataset.t]?.();
+};
+
+// ---------- Datos ----------
+async function cargarConfig() {
+  const { data } = await sb.from("barb_config").select("*").eq("id", 1).single();
+  CFG = data; $("nNegocio").textContent = CFG.nombre_negocio;
+  document.querySelectorAll(".nNeg2").forEach((e) => (e.textContent = CFG.nombre_negocio));
+  document.title = `Panel · ${CFG.nombre_negocio}`;
+}
+async function cargarServicios() {
+  const { data } = await sb.from("barb_servicios").select("*").order("orden");
+  SERVS = data || [];
+}
+async function cargarCitas() {
+  // ventana: hoy -1 día a +30 días (para agenda, próximas y recordatorios)
+  const desde = new Date(Date.now() - 2 * 864e5).toISOString(), hasta = new Date(Date.now() + 31 * 864e5).toISOString();
+  const { data, error } = await sb.from("barb_citas").select("*").gte("inicio", desde).lte("inicio", hasta).order("inicio");
+  if (error) return toast(errTxt(error), "error");
+  CITAS = data || [];
+  pintarTodo();
+}
+function pintarTodo() { pintarStats(); pintarProxima(); pintarDia(); if (!document.querySelector('[data-v="proximas"]').classList.contains("oculto")) pintarProximas(); }
+
+// ---------- Agenda ----------
+const activas = () => CITAS.filter((c) => c.estado !== "cancelada");
+function pintarStats() {
+  const hoy = diaISO(new Date());
+  const h = activas().filter((c) => diaISO(c.inicio) === hoy);
+  $("sCitas").textContent = h.length;
+  $("sIngreso").textContent = dinero(h.filter((c) => c.estado !== "no_asistio").reduce((a, c) => a + Number(c.precio || 0), 0));
+  $("sSemana").textContent = CITAS.filter((c) => c.estado === "confirmada" && new Date(c.inicio) > Date.now() && new Date(c.inicio) < Date.now() + 7 * 864e5).length;
+}
+function pintarProxima() {
+  const c = CITAS.find((x) => x.estado === "confirmada" && new Date(x.fin) > Date.now());
+  if (!c) { $("proxima").innerHTML = ""; return; }
+  const min = Math.round((new Date(c.inicio) - Date.now()) / 6e4);
+  const txt = min <= 0 ? "AHORA" : min < 60 ? `${min}m` : min < 1440 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${Math.floor(min / 1440)}d`;
+  $("proxima").innerHTML = `<div class="card proxima"><div class="cuenta">${txt}</div>
+    <div><div class="mut" style="font-size:.78rem">PRÓXIMA CITA</div><b>${esc(c.nombre)}</b> · ${esc(c.servicio_nombre)}<div class="mut" style="font-size:.85rem">${fCorta(c.inicio)} · ${fHora(c.inicio)}</div></div></div>`;
+}
+$("fechaAgenda").onchange = (e) => { diaAgenda = e.target.value; pintarDia(); };
+function moverDia(n) { const d = new Date(diaAgenda + "T12:00:00"); d.setDate(d.getDate() + n); diaAgenda = diaISO(d); pintarDia(); }
+function irHoy() { diaAgenda = diaISO(new Date()); pintarDia(); }
+async function pintarDia() {
+  $("fechaAgenda").value = diaAgenda;
+  let lista = CITAS.filter((c) => diaISO(c.inicio) === diaAgenda);
+  const fuera = !lista.length && (new Date(diaAgenda) < Date.now() - 2 * 864e5 || new Date(diaAgenda) > Date.now() + 30 * 864e5);
+  if (fuera) { // día fuera de la ventana cargada
+    const ini = new Date(diaAgenda + "T00:00:00-06:00"), fin = new Date(ini.getTime() + 864e5);
+    const { data } = await sb.from("barb_citas").select("*").gte("inicio", ini.toISOString()).lt("inicio", fin.toISOString()).order("inicio");
+    lista = data || [];
+  }
+  const r = CFG.horario[String(new Date(diaAgenda + "T12:00:00").getDay())];
+  $("listaDia").innerHTML = `<div class="mut" style="font-size:.85rem;margin-bottom:.2rem">${fFecha(diaAgenda + "T12:00:00-06:00")} · ${r ? `${h12(r[0])} – ${h12(r[1])}` : "cerrado"}</div>`
+    + (lista.length ? lista.map(tarjeta).join("") : `<div class="card vacio">Sin citas este día ✂️</div>`);
+}
+function tarjeta(c) {
+  const futura = new Date(c.fin) > Date.now();
+  const msgRec = `Hola ${c.nombre.split(" ")[0]} 👋 Te recordamos tu cita en ${CFG.nombre_negocio}:\n✂️ ${c.servicio_nombre}\n📅 ${fFecha(c.inicio)}\n🕐 ${fHora(c.inicio)}\n¿Nos confirmas tu asistencia?`;
+  return `<div class="card cita ${nuevasIds.has(c.id) ? "nueva" : ""}" style="${c.estado === "cancelada" ? "opacity:.55" : ""}">
+    <div class="hora">${fHora(c.inicio).replace(/\s?[ap]\.?\s?m\.?/i, "")}<small>${fHora(c.inicio).match(/[ap]\.?\s?m\.?/i)?.[0] || ""}</small></div>
+    <div>
+      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:start">
+        <h3>${esc(c.nombre)}</h3><span class="estado e-${c.estado}">${c.estado.replace("_", " ")}</span></div>
+      <div class="mut" style="font-size:.88rem">${esc(c.servicio_nombre)} · ${dinero(c.precio)} · hasta ${fHora(c.fin)}</div>
+      <div class="mut" style="font-size:.85rem">📞 <a href="tel:${esc(c.telefono)}">${esc(c.telefono)}</a>${c.cliente_id ? "" : " · registrada por la barbería"}</div>
+      ${c.notas ? `<div style="font-size:.88rem;margin-top:.3rem">📝 ${esc(c.notas)}</div>` : ""}
+      ${c.estado === "cancelada" ? `<div class="mut" style="font-size:.8rem">Cancelada por ${esc(c.cancelada_por || "—")}</div>` : ""}
+      <div class="acc">
+        <a class="btn btn-wa btn-chico" target="_blank" rel="noopener" href="${linkWA(c.telefono, futura ? msgRec : `Hola ${c.nombre.split(" ")[0]}, gracias por visitarnos en ${CFG.nombre_negocio} 💈`)}">💬 WhatsApp</a>
+        ${c.estado !== "cancelada" ? `<a class="btn btn-borde btn-chico" target="_blank" rel="noopener" title="Agregar a Google Calendar" href="${calDuena(c)}">📅</a>` : ""}
+        ${c.estado === "confirmada" && !futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','completada')">✓ Vino</button><button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','no_asistio')">✗ No vino</button>` : ""}
+        ${c.estado === "confirmada" && futura ? `<button class="btn btn-borde btn-chico" style="color:#ff6b7a" onclick="cancelarCita('${c.id}')">Cancelar</button>` : ""}
+        ${c.estado !== "confirmada" && futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','confirmada')">↺ Reactivar</button>` : ""}
+      </div>
+    </div></div>`;
+}
+const calDuena = (c) => linkGoogleCal({ titulo: `💈 ${c.nombre} — ${c.servicio_nombre}`, inicio: c.inicio, fin: c.fin,
+  detalles: `Cliente: ${c.nombre}\nTeléfono: ${c.telefono}\nServicio: ${c.servicio_nombre} (${dinero(c.precio)})${c.notas ? `\nNotas: ${c.notas}` : ""}\nWhatsApp: https://wa.me/${telWA(c.telefono)}`, lugar: CFG.direccion });
+
+async function cambiarEstado(id, estado) {
+  const { error } = await sb.from("barb_citas").update({ estado, cancelada_por: null }).eq("id", id);
+  if (error) return toast(errTxt(error), "error");
+  toast("Cita actualizada"); cargarCitas(); if (!document.querySelector('[data-v="historial"]').classList.contains("oculto")) cargarHistorial();
+}
+async function cancelarCita(id) {
+  const c = CITAS.find((x) => x.id === id);
+  if (!confirm(`¿Cancelar la cita de ${c?.nombre}? Después puedes avisarle por WhatsApp.`)) return;
+  const { error } = await sb.rpc("barb_cancelar", { p_id: id });
+  if (error) return toast(errTxt(error), "error");
+  toast("Cita cancelada", "info"); await cargarCitas();
+  if (c && confirm("¿Avisarle al cliente por WhatsApp?")) window.open(linkWA(c.telefono, `Hola ${c.nombre.split(" ")[0]}, tuvimos que cancelar tu cita del ${fFecha(c.inicio)} a las ${fHora(c.inicio)}. ¿Te acomoda otro horario? 🙏`), "_blank");
+}
+
+// ---------- Próximas / Historial ----------
+function agrupar(lista) {
+  const g = {}; lista.forEach((c) => (g[diaISO(c.inicio)] ||= []).push(c));
+  return Object.entries(g).map(([d, cs]) => `<div class="grupo-dia">${fFecha(d + "T12:00:00-06:00")} · ${cs.length}</div><div class="lista">${cs.map(tarjeta).join("")}</div>`).join("");
+}
+function pintarProximas() {
+  const l = CITAS.filter((c) => c.estado === "confirmada" && new Date(c.fin) > Date.now());
+  $("listaProx").innerHTML = l.length ? agrupar(l) : `<div class="card vacio">No hay citas próximas.</div>`;
+}
+async function cargarHistorial() {
+  const F = { todas: "Todas", completada: "Vinieron", no_asistio: "No vinieron", cancelada: "Canceladas" };
+  $("filtrosHist").innerHTML = Object.entries(F).map(([k, v]) => `<button class="chip btn-chico ${filtroHist === k ? "sel" : ""}" style="padding:.4rem .8rem;border-radius:999px;background:${filtroHist === k ? "var(--rojo)" : "var(--card2)"}" onclick="filtroHist='${k}';cargarHistorial()">${v}</button>`).join("");
+  let q = sb.from("barb_citas").select("*").lt("inicio", new Date().toISOString()).gte("inicio", new Date(Date.now() - 60 * 864e5).toISOString()).order("inicio", { ascending: false }).limit(150);
+  if (filtroHist !== "todas") q = q.eq("estado", filtroHist);
+  const { data } = await q;
+  const total = (data || []).filter((c) => c.estado === "completada").reduce((a, c) => a + Number(c.precio || 0), 0);
+  $("listaHist").innerHTML = `<p class="mut" style="font-size:.85rem">Últimos 60 días · ${data?.length || 0} citas · cobrado (vinieron): <b style="color:var(--txt)">${dinero(total)}</b></p>` + (data?.length ? agrupar(data) : `<div class="card vacio">Nada por aquí.</div>`);
+}
+
+// ---------- Tiempo real + avisos ----------
+function suscribir() {
+  canal = sb.channel("barb-citas").on("postgres_changes", { event: "*", schema: "public", table: "barb_citas" }, (p) => {
+    const c = p.new;
+    if (p.eventType === "INSERT") {
+      nuevasIds.add(c.id);
+      const t = `Nueva cita: ${c.nombre}`, b = `${c.servicio_nombre} · ${fCorta(c.inicio)} ${fHora(c.inicio)}`;
+      toast(`🆕 ${t} — ${b}`); notificar(t, b); sonar();
+    } else if (p.eventType === "UPDATE" && c.estado === "cancelada" && p.old?.estado !== "cancelada" && c.cancelada_por === "cliente") {
+      const t = `Cita cancelada: ${c.nombre}`, b = `${c.servicio_nombre} · ${fCorta(c.inicio)} ${fHora(c.inicio)}`;
+      toast(`❌ ${t} — ${b}`, "error"); notificar(t, b); sonar();
+    }
+    cargarCitas();
+  }).subscribe();
+}
+function revisarPermisoNotif() {
+  const ok = "Notification" in window && Notification.permission === "granted";
+  $("avisoNotif").classList.toggle("oculto", ok || !("Notification" in window));
+  $("btnAvisos").textContent = ok ? "🔔" : "🔕";
+}
+async function activarAvisos() {
+  if (!("Notification" in window)) return toast("Este navegador no permite notificaciones", "error");
+  const p = await Notification.requestPermission();
+  revisarPermisoNotif();
+  if (p === "granted") { notificar("Avisos activados ✅", "Te avisaremos de nuevas citas y antes de cada una."); sonar(); }
+  else toast("Permiso de notificaciones rechazado. Actívalo en la configuración del navegador.", "error");
+}
+let SW = null;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then((r) => (SW = r)).catch(() => {});
+async function notificar(titulo, cuerpo) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const op = { body: cuerpo, icon: "img/icono.png", badge: "img/favicon.png", tag: titulo + cuerpo, vibrate: [200, 100, 200] };
+  try { if (SW) return await SW.showNotification(titulo, op); new Notification(titulo, op); } catch {}
+}
+function sonar() {
+  try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination);
+    o.frequency.value = 880; g.gain.setValueAtTime(.15, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6); o.start(); o.stop(a.currentTime + .6); } catch {}
+}
+function recordatorios() {
+  let hechos = {}; try { hechos = JSON.parse(localStorage.getItem("barb_rec") || "{}"); } catch {}
+  CITAS.filter((c) => c.estado === "confirmada").forEach((c) => {
+    const min = (new Date(c.inicio) - Date.now()) / 6e4;
+    [30, 10].forEach((m) => {
+      const k = `${c.id}-${m}`;
+      if (min <= m && min > m - 5 && !hechos[k]) {
+        hechos[k] = 1; const t = `⏰ En ${m} min: ${c.nombre}`, b = `${c.servicio_nombre} a las ${fHora(c.inicio)}`;
+        toast(`${t} — ${b}`, "info"); notificar(t, b); sonar();
+      }
+    });
+  });
+  try { localStorage.setItem("barb_rec", JSON.stringify(hechos)); } catch {}
+}
+
+// ---------- Nueva cita (mostrador) ----------
+function abrirNueva() {
+  $("nServ").innerHTML = SERVS.filter((s) => s.activo).map((s) => `<option value="${s.id}">${esc(s.nombre)} · ${dinero(s.precio)} · ${s.duracion_min} min</option>`).join("");
+  $("nFecha").value = diaAgenda; $("nHora").value = "";
+  $("modalNueva").classList.remove("oculto");
+}
+$("formNueva").onsubmit = async (e) => {
+  e.preventDefault();
+  const s = SERVS.find((x) => x.id === $("nServ").value), tel = $("nTel").value.replace(/\D/g, "");
+  if (tel.length < 10) return toast("Teléfono de 10 dígitos", "error");
+  const ini = new Date(`${$("nFecha").value}T${$("nHora").value}:00-06:00`);
+  const { error } = await sb.from("barb_citas").insert({ nombre: $("nNombre").value.trim(), telefono: tel, servicio_id: s.id, servicio_nombre: s.nombre, precio: s.precio,
+    inicio: ini.toISOString(), fin: new Date(ini.getTime() + s.duracion_min * 6e4).toISOString(), notas: $("nNotas").value || null });
+  if (error) return toast(errTxt(error), "error");
+  $("modalNueva").classList.add("oculto"); e.target.reset(); toast("Cita guardada"); diaAgenda = diaISO(ini); cargarCitas();
+};
+
+// ---------- Google Calendar ----------
+async function cargarIcal() {
+  const { data } = await sb.from("barb_secretos").select("ical_token").eq("id", 1).single();
+  URL_ICAL = `${SUPABASE_URL}/functions/v1/barberia-ical?token=${data.ical_token}`;
+  $("urlIcal").textContent = URL_ICAL;
+  $("btnAbrirGcal").href = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(URL_ICAL.replace(/^https/, "webcal"))}`;
+}
+async function regenerarToken() {
+  if (!confirm("El enlace actual dejará de funcionar y tendrás que volver a suscribir Google Calendar. ¿Continuar?")) return;
+  const { error } = await sb.from("barb_secretos").update({ ical_token: crypto.randomUUID() }).eq("id", 1);
+  if (error) return toast(errTxt(error), "error");
+  cargarIcal(); toast("Enlace nuevo creado");
+}
+function copiar(t) { navigator.clipboard.writeText(t).then(() => toast("Copiado ✅"), () => toast("No se pudo copiar", "error")); }
+
+// ---------- Servicios ----------
+function pintarServicios() {
+  $("listaServ").innerHTML = SERVS.map((s, i) => `<form class="card serv-ed" data-id="${s.id}" onsubmit="guardarServicio(event,this)">
+    <div class="g"><input name="nombre" value="${esc(s.nombre)}" placeholder="Nombre" required>
+      <input name="precio" type="number" min="0" step="10" value="${s.precio}" title="Precio">
+      <input name="duracion_min" type="number" min="10" max="240" step="5" value="${s.duracion_min}" title="Minutos"></div>
+    <input name="descripcion" value="${esc(s.descripcion || "")}" placeholder="Descripción corta">
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <label style="margin:0;display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="activo" ${s.activo ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--rojo)"> Visible</label>
+      <span class="mut" style="font-size:.8rem;flex:1">precio $ · minutos</span>
+      <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},-1)">↑</button>
+      <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},1)">↓</button>
+      <button type="button" class="btn btn-borde btn-chico" style="color:#ff6b7a" onclick="borrarServ('${s.id}')">Borrar</button>
+      <button class="btn btn-rojo btn-chico">Guardar</button></div></form>`).join("");
+}
+async function guardarServicio(e, f) {
+  e.preventDefault();
+  const d = { nombre: f.nombre.value.trim(), precio: Number(f.precio.value), duracion_min: Number(f.duracion_min.value), descripcion: f.descripcion.value.trim(), activo: f.activo.checked };
+  const { error } = await sb.from("barb_servicios").update(d).eq("id", f.dataset.id);
+  if (error) return toast(errTxt(error), "error");
+  toast("Servicio guardado"); await cargarServicios();
+}
+async function nuevoServicio() {
+  const { error } = await sb.from("barb_servicios").insert({ nombre: "Nuevo servicio", precio: 100, duracion_min: 30, orden: SERVS.length + 1, activo: false });
+  if (error) return toast(errTxt(error), "error");
+  await cargarServicios(); pintarServicios(); toast("Edita el servicio nuevo y márcalo como visible", "info");
+}
+async function borrarServ(id) {
+  if (!confirm("¿Borrar este servicio? Las citas anteriores se conservan.")) return;
+  const { error } = await sb.from("barb_servicios").delete().eq("id", id);
+  if (error) return toast(errTxt(error), "error");
+  await cargarServicios(); pintarServicios();
+}
+async function moverServ(i, d) {
+  const j = i + d; if (j < 0 || j >= SERVS.length) return;
+  [SERVS[i], SERVS[j]] = [SERVS[j], SERVS[i]];
+  await Promise.all(SERVS.map((s, k) => sb.from("barb_servicios").update({ orden: k + 1 }).eq("id", s.id)));
+  pintarServicios();
+}
+
+// ---------- Ajustes ----------
+function pintarAjustes() {
+  $("cNombre").value = CFG.nombre_negocio; $("cEslogan").value = CFG.eslogan || ""; $("cWA").value = CFG.whatsapp;
+  $("cDir").value = CFG.direccion || ""; $("cIntervalo").value = CFG.intervalo_min; $("cCancelar").value = CFG.horas_cancelar;
+  $("editHorario").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => { const r = CFG.horario[String(d)];
+    return `<div class="dia-h" data-d="${d}"><span>${DIAS[d]}</span><input type="checkbox" ${r ? "checked" : ""} title="Abierto">
+      <input type="time" value="${r?.[0] || "10:00"}"><input type="time" value="${r?.[1] || "20:00"}"></div>`; }).join("");
+}
+$("formAjustes").onsubmit = async (e) => {
+  e.preventDefault();
+  const horario = {};
+  document.querySelectorAll(".dia-h").forEach((f) => { const [cb, a, b] = f.querySelectorAll("input"); horario[f.dataset.d] = cb.checked ? [a.value, b.value] : null; });
+  const d = { nombre_negocio: $("cNombre").value.trim(), eslogan: $("cEslogan").value.trim(), whatsapp: $("cWA").value.replace(/\D/g, ""), direccion: $("cDir").value.trim(),
+    intervalo_min: Number($("cIntervalo").value) || 30, horas_cancelar: Number($("cCancelar").value) || 0, horario };
+  const { error } = await sb.from("barb_config").update(d).eq("id", 1);
+  if (error) return toast(errTxt(error), "error");
+  toast("Ajustes guardados ✅"); await cargarConfig(); pintarDia();
+};
+
+// ---------- Desarrollador ----------
+async function cargarRoles() {
+  $("infoSb").textContent = SUPABASE_URL.replace("https://", "");
+  const { data } = await sb.from("barb_roles").select("*").order("rol");
+  $("tablaRoles").innerHTML = (data || []).map((r) => `<tr><td>${esc(r.email)}</td><td>${r.rol === "dev" ? "Desarrollador" : "Dueña"}</td>
+    <td style="text-align:right"><button class="btn btn-borde btn-chico" onclick="quitarRol('${esc(r.email)}')">Quitar</button></td></tr>`).join("");
+}
+$("formRol").onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.from("barb_roles").upsert({ email: $("rEmail").value.trim().toLowerCase(), rol: $("rRol").value });
+  if (error) return toast(errTxt(error), "error");
+  e.target.reset(); toast("Acceso dado"); cargarRoles();
+};
+async function quitarRol(email) {
+  const { data: { user } } = await sb.auth.getUser();
+  if (email === user.email.toLowerCase() && !confirm("Te vas a quitar el acceso a ti mismo. ¿Seguro?")) return;
+  if (!confirm(`¿Quitar el acceso de ${email}?`)) return;
+  const { error } = await sb.from("barb_roles").delete().eq("email", email);
+  if (error) return toast(errTxt(error), "error");
+  cargarRoles();
+}
+</script>
+</body>
+</html>
