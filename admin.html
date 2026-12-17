@@ -66,7 +66,8 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
       <label>Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
       <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Entrar</button>
     </form>
-    <p class="mut" style="font-size:.8rem;margin-top:1rem">¿No tienes cuenta? Regístrate en <a href="index.html">la página de clientes</a> y pide al desarrollador que te dé acceso.</p>
+    <button class="mut" style="width:100%;margin-top:1rem;font-size:.85rem" onclick="crearCuentaPersonal()">¿Eres nueva/o? Crear cuenta de personal</button>
+    <p class="mut" style="font-size:.78rem;margin-top:.6rem">Después de crearla, el desarrollador te da acceso desde su panel.</p>
   </div>
 </div>
 
@@ -74,7 +75,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
 <div class="login oculto" id="vistaSinAcceso">
   <div class="card" style="text-align:center">
     <h2 style="font-size:2rem">Sin acceso al panel</h2>
-    <p class="mut" style="margin:.6rem 0 1rem">Tu cuenta (<b id="correoSin"></b>) es de cliente. Pide al desarrollador que la registre como dueña.</p>
+    <p class="mut" style="margin:.6rem 0 1rem">Tu cuenta (<b id="correoSin"></b>) todavía no tiene acceso. Pide al desarrollador que la agregue como dueña.</p>
     <a href="index.html" class="btn btn-borde">Ir a la página de clientes</a>
     <button class="btn btn-rojo" style="margin-top:.6rem" onclick="salir()">Cerrar sesión</button>
   </div>
@@ -108,7 +109,9 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
         <div class="card stat"><b id="sIngreso">$0</b><span>estimado hoy</span></div>
         <div class="card stat"><b id="sSemana">0</b><span>próx. 7 días</span></div>
       </div>
+      <div id="pendientes"></div>
       <div id="proxima"></div>
+      <div id="recMañana"></div>
       <div class="navdia">
         <button class="btn btn-borde btn-chico" onclick="moverDia(-1)">‹</button>
         <input type="date" id="fechaAgenda">
@@ -177,18 +180,18 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     <div data-v="dev" class="oculto">
       <div class="card" style="margin-bottom:1rem">
         <h2 style="font-size:1.8rem">Cuentas con acceso al panel</h2>
-        <p class="mut" style="font-size:.88rem;margin:.3rem 0 .8rem"><b>Desarrollador</b>: todo, incluido dar accesos. <b>Dueña</b>: citas, servicios, ajustes y Google Calendar. Las demás cuentas son clientes.</p>
+        <p class="mut" style="font-size:.88rem;margin:.3rem 0 .8rem"><b>Desarrollador</b>: todo, incluido dar accesos. <b>Dueña</b>: citas, servicios, ajustes y Google Calendar. Los clientes no necesitan cuenta.</p>
         <table class="roles"><thead><tr><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody id="tablaRoles"></tbody></table>
         <form id="formRol" style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;margin-top:1rem">
           <input id="rEmail" type="email" placeholder="correo@ejemplo.com" required>
           <select id="rRol" style="width:auto"><option value="duena">Dueña</option><option value="dev">Desarrollador</option></select>
           <button class="btn btn-rojo btn-chico">Dar acceso</button>
         </form>
-        <p class="mut" style="font-size:.8rem;margin-top:.6rem">La persona entra con ese correo y su contraseña (si no tiene cuenta, se registra primero en la página de clientes).</p>
+        <p class="mut" style="font-size:.8rem;margin-top:.6rem">La persona crea su cuenta en la pantalla de entrada del panel (“Crear cuenta de personal”) y entra con ese correo.</p>
       </div>
       <div class="card">
         <h3 style="font-size:1.4rem">Info técnica</h3>
-        <p class="mut" style="font-size:.85rem">Supabase: <code id="infoSb"></code><br>Tablas: barb_citas, barb_servicios, barb_config, barb_perfiles, barb_roles, barb_secretos<br>Función iCal: barberia-ical</p>
+        <p class="mut" style="font-size:.85rem">Supabase: <code id="infoSb"></code><br>Tablas: barb_citas, barb_servicios, barb_config, barb_roles, barb_secretos<br>Función iCal: barberia-ical</p>
       </div>
     </div>
   </div>
@@ -228,6 +231,13 @@ $("formLogin").onsubmit = async (e) => {
   const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
   if (error) toast(errTxt(error), "error");
 };
+async function crearCuentaPersonal() {
+  const email = $("lEmail").value.trim(), password = $("lPass").value;
+  if (!email || password.length < 6) return toast("Escribe tu correo y una contraseña de al menos 6 caracteres", "error");
+  const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href } });
+  if (error) return toast(errTxt(error), "error");
+  toast(data.session ? "Cuenta creada. Pide al desarrollador que te dé acceso." : "Cuenta creada. Revisa tu correo para confirmarla.", "info");
+}
 async function salir() { if (canal) sb.removeChannel(canal); await sb.auth.signOut(); location.reload(); }
 sb.auth.onAuthStateChange((ev, s) => setTimeout(() => arrancar(s), 0));
 let arrancado = false;
@@ -280,15 +290,17 @@ function pintarTodo() { pintarStats(); pintarProxima(); pintarDia(); if (!docume
 
 // ---------- Agenda ----------
 const activas = () => CITAS.filter((c) => c.estado !== "cancelada");
+const esActiva = (c) => c.estado === "pendiente" || c.estado === "confirmada";
 function pintarStats() {
   const hoy = diaISO(new Date());
   const h = activas().filter((c) => diaISO(c.inicio) === hoy);
   $("sCitas").textContent = h.length;
   $("sIngreso").textContent = dinero(h.filter((c) => c.estado !== "no_asistio").reduce((a, c) => a + Number(c.precio || 0), 0));
-  $("sSemana").textContent = CITAS.filter((c) => c.estado === "confirmada" && new Date(c.inicio) > Date.now() && new Date(c.inicio) < Date.now() + 7 * 864e5).length;
+  $("sSemana").textContent = CITAS.filter((c) => esActiva(c) && new Date(c.inicio) > Date.now() && new Date(c.inicio) < Date.now() + 7 * 864e5).length;
+  pintarPendientes(); pintarRecordatorios();
 }
 function pintarProxima() {
-  const c = CITAS.find((x) => x.estado === "confirmada" && new Date(x.fin) > Date.now());
+  const c = CITAS.find((x) => esActiva(x) && new Date(x.fin) > Date.now());
   if (!c) { $("proxima").innerHTML = ""; return; }
   const min = Math.round((new Date(c.inicio) - Date.now()) / 6e4);
   const txt = min <= 0 ? "AHORA" : min < 60 ? `${min}m` : min < 1440 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${Math.floor(min / 1440)}d`;
@@ -311,6 +323,7 @@ async function pintarDia() {
   $("listaDia").innerHTML = `<div class="mut" style="font-size:.85rem;margin-bottom:.2rem">${fFecha(diaAgenda + "T12:00:00-06:00")} · ${r ? `${h12(r[0])} – ${h12(r[1])}` : "cerrado"}</div>`
     + (lista.length ? lista.map(tarjeta).join("") : `<div class="card vacio">Sin citas este día ✂️</div>`);
 }
+const ETQ = { pendiente: "⏳ esperando WhatsApp", confirmada: "confirmada", cancelada: "cancelada", completada: "vino", no_asistio: "no vino" };
 function tarjeta(c) {
   const futura = new Date(c.fin) > Date.now();
   const msgCanc = `Hola ${c.nombre.split(" ")[0]}, una disculpa: tuvimos que cancelar tu cita del ${fFecha(c.inicio)} a las ${fHora(c.inicio)}. ¿Te acomoda otro horario? 🙏`;
@@ -319,17 +332,18 @@ function tarjeta(c) {
     <div class="hora">${fHora(c.inicio).replace(/\s?[ap]\.?\s?m\.?/i, "")}<small>${fHora(c.inicio).match(/[ap]\.?\s?m\.?/i)?.[0] || ""}</small></div>
     <div>
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:start">
-        <h3>${esc(c.nombre)}</h3><span class="estado e-${c.estado}">${c.estado.replace("_", " ")}</span></div>
+        <h3>${esc(c.nombre)}</h3><span class="estado e-${c.estado}">${ETQ[c.estado]}</span></div>
       <div class="mut" style="font-size:.88rem">${esc(c.servicio_nombre)} · ${dinero(c.precio)} · hasta ${fHora(c.fin)}</div>
-      <div class="mut" style="font-size:.85rem">📞 <a href="tel:${esc(c.telefono)}">${esc(c.telefono)}</a>${c.cliente_id ? "" : " · registrada por la barbería"}</div>
+      <div class="mut" style="font-size:.85rem">📞 <a href="tel:${esc(c.telefono)}">${esc(c.telefono)}</a></div>
       ${c.notas ? `<div style="font-size:.88rem;margin-top:.3rem">📝 ${esc(c.notas)}</div>` : ""}
       ${c.estado === "cancelada" ? `<div class="mut" style="font-size:.8rem">Cancelada por ${esc(c.cancelada_por || "—")}</div>` : ""}
       <div class="acc">
         <a class="btn btn-wa btn-chico" target="_blank" rel="noopener" href="${linkWA(c.telefono, c.estado === "cancelada" && futura ? msgCanc : futura ? msgRec : `Hola ${c.nombre.split(" ")[0]}, gracias por visitarnos en ${CFG.nombre_negocio} 💈 ¡Te esperamos pronto!`)}">💬 ${c.estado === "cancelada" && futura ? "Avisar cancelación" : futura ? "Recordar" : "Agradecer"}</a>
         ${c.estado !== "cancelada" ? `<a class="btn btn-borde btn-chico" target="_blank" rel="noopener" title="Agregar a Google Calendar" href="${calDuena(c)}">📅</a>` : ""}
-        ${c.estado === "confirmada" && !futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','completada')">✓ Vino</button><button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','no_asistio')">✗ No vino</button>` : ""}
-        ${c.estado === "confirmada" && futura ? `<button class="btn btn-borde btn-chico peligro" onclick="cancelarCita('${c.id}')">Cancelar</button>` : ""}
-        ${c.estado !== "confirmada" && futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','confirmada')">↺ Reactivar</button>` : ""}
+        ${c.estado === "pendiente" ? `<button class="btn btn-rojo btn-chico" onclick="cambiarEstado('${c.id}','confirmada')">✓ Llegó su WhatsApp</button>` : ""}
+        ${esActiva(c) && !futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','completada')">✓ Vino</button><button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','no_asistio')">✗ No vino</button>` : ""}
+        ${esActiva(c) && futura ? `<button class="btn btn-borde btn-chico peligro" onclick="cancelarCita('${c.id}')">Cancelar</button>` : ""}
+        ${!esActiva(c) && futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','confirmada')">↺ Reactivar</button>` : ""}
       </div>
     </div></div>`;
 }
@@ -349,13 +363,38 @@ async function cancelarCita(id) {
   toast("Cita cancelada. Usa “Avisar cancelación” para escribirle al cliente.", "info"); await cargarCitas();
 }
 
+// Citas que esperan el WhatsApp del cliente
+function pintarPendientes() {
+  const l = CITAS.filter((c) => c.estado === "pendiente" && new Date(c.fin) > Date.now());
+  $("pendientes").innerHTML = l.length ? `<div class="card aviso" style="margin-bottom:1rem"><b>⏳ ${l.length} cita${l.length > 1 ? "s" : ""} esperando WhatsApp</b>
+    <div style="font-size:.85rem;margin:.3rem 0 .6rem">Cuando te llegue el mensaje del cliente, toca “✓ Llegó su WhatsApp”. Si no llega, puedes cancelarla.</div>
+    <div class="lista">${l.map(tarjeta).join("")}</div></div>` : "";
+}
+// Recordatorios de un toque para los clientes de mañana
+function pintarRecordatorios() {
+  const man = diaISO(new Date(Date.now() + 864e5));
+  const l = CITAS.filter((c) => esActiva(c) && diaISO(c.inicio) === man);
+  let env = {}; try { env = JSON.parse(localStorage.getItem("barb_rec_env") || "{}"); } catch {}
+  $("recMañana").innerHTML = l.length ? `<div class="card" style="margin-bottom:1rem"><b style="color:var(--marino)">📲 Recordatorios para mañana (${l.length})</b>
+    <div class="mut" style="font-size:.85rem;margin:.2rem 0 .6rem">Un toque y le llega a cada cliente por WhatsApp.</div>
+    ${l.map((c) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-top:1px dashed var(--line)">
+      <span style="font-size:.9rem"><b>${fHora(c.inicio)}</b> ${esc(c.nombre)}</span>
+      <a class="btn ${env[c.id] ? "btn-borde" : "btn-wa"} btn-chico" target="_blank" rel="noopener" onclick="marcarEnviado('${c.id}',this)"
+        href="${linkWA(c.telefono, `Hola ${c.nombre.split(" ")[0]} 👋 Te recordamos tu cita de mañana en ${CFG.nombre_negocio}:\n✂️ ${c.servicio_nombre}\n🕐 ${fHora(c.inicio)}\n📍 ${CFG.direccion}\n¡Te esperamos!`)}">${env[c.id] ? "✓ Enviado" : "💬 Recordar"}</a></div>`).join("")}</div>` : "";
+}
+function marcarEnviado(id, el) {
+  let env = {}; try { env = JSON.parse(localStorage.getItem("barb_rec_env") || "{}"); } catch {}
+  env[id] = 1; try { localStorage.setItem("barb_rec_env", JSON.stringify(env)); } catch {}
+  setTimeout(() => { el.className = "btn btn-borde btn-chico"; el.textContent = "✓ Enviado"; }, 300);
+}
+
 // ---------- Próximas / Historial ----------
 function agrupar(lista) {
   const g = {}; lista.forEach((c) => (g[diaISO(c.inicio)] ||= []).push(c));
   return Object.entries(g).map(([d, cs]) => `<div class="grupo-dia">${fFecha(d + "T12:00:00-06:00")} · ${cs.length}</div><div class="lista">${cs.map(tarjeta).join("")}</div>`).join("");
 }
 function pintarProximas() {
-  const l = CITAS.filter((c) => c.estado === "confirmada" && new Date(c.fin) > Date.now());
+  const l = CITAS.filter((c) => esActiva(c) && new Date(c.fin) > Date.now());
   $("listaProx").innerHTML = l.length ? agrupar(l) : `<div class="card vacio">No hay citas próximas.</div>`;
 }
 async function cargarHistorial() {
@@ -374,7 +413,7 @@ function suscribir() {
     const c = p.new;
     if (p.eventType === "INSERT") {
       nuevasIds.add(c.id);
-      const t = `Nueva cita: ${c.nombre}`, b = `${c.servicio_nombre} · ${fCorta(c.inicio)} ${fHora(c.inicio)}`;
+      const t = `Nueva cita: ${c.nombre}`, b = `${c.servicio_nombre} · ${fCorta(c.inicio)} ${fHora(c.inicio)}${c.estado === "pendiente" ? " · espera su WhatsApp" : ""}`;
       toast(`🆕 ${t} — ${b}`); notificar(t, b); sonar();
     } else if (p.eventType === "UPDATE" && c.estado === "cancelada" && p.old?.estado !== "cancelada" && c.cancelada_por === "cliente") {
       const t = `Cita cancelada: ${c.nombre}`, b = `${c.servicio_nombre} · ${fCorta(c.inicio)} ${fHora(c.inicio)}`;
@@ -408,7 +447,7 @@ function sonar() {
 }
 function recordatorios() {
   let hechos = {}; try { hechos = JSON.parse(localStorage.getItem("barb_rec") || "{}"); } catch {}
-  CITAS.filter((c) => c.estado === "confirmada").forEach((c) => {
+  CITAS.filter(esActiva).forEach((c) => {
     const min = (new Date(c.inicio) - Date.now()) / 6e4;
     [30, 10].forEach((m) => {
       const k = `${c.id}-${m}`;

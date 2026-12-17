@@ -57,5 +57,6 @@ h1,h2,h3{color:var(--marino)}
 .e-confirmada{background:rgba(31,157,85,.12);color:var(--verde)}
 .e-cancelada{background:rgba(198,46,58,.1);color:var(--peligro)}
 .e-completada{background:rgba(43,108,176,.12);color:var(--azul)}
+.e-pendiente{background:rgba(242,113,28,.12);color:var(--rojo2)}
 .e-no_asistio{background:rgba(183,121,31,.12);color:var(--ambar)}
 .vacio{text-align:center;color:var(--mut);padding:2rem 1rem}

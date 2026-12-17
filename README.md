@@ -2,8 +2,8 @@
 
 Página de clientes (`index.html`) y panel para la dueña y los desarrolladores (`admin.html`).
 
-- **Clientes:** crean cuenta (nombre, teléfono, correo), eligen servicio, día y hora, cancelan o cambian su cita, avisan por WhatsApp y la agregan a su Google Calendar.
-- **Dueña:** agenda del día, próximas citas, historial, avisos al momento de cada reserva o cancelación, recordatorios 30 y 10 min antes, WhatsApp al cliente, citas de mostrador, servicios, horario y suscripción a Google Calendar.
+- **Clientes (sin cuenta):** eligen uno o varios servicios (corte, tinte…), día y hora; dejan nombre y teléfono; envían un WhatsApp para confirmar y se ponen un recordatorio (Google Calendar o alarma). Su celular recuerda sus citas para cancelar o cambiar la hora.
+- **Dueña:** citas que esperan WhatsApp (✓ Llegó su WhatsApp), recordatorios de un toque para los clientes de mañana, agenda del día, próximas citas, historial, avisos al momento de cada reserva o cancelación, recordatorios 30 y 10 min antes, WhatsApp al cliente, citas de mostrador, servicios, horario y suscripción a Google Calendar.
 - **Desarrollador:** todo lo anterior + dar o quitar acceso al panel.
 
 Backend: Supabase (tablas `barb_*`, función `barberia-ical`). Hecho por Slaris.
