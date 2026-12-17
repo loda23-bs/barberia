@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel · Barbería</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f0f10">
+<meta name="theme-color" content="#1e3a5f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -15,42 +15,42 @@
 <style>
 .login{min-height:100vh;display:grid;place-items:center;padding:1rem}
 .login .card{width:100%;max-width:380px}
-header.bar{position:sticky;top:0;z-index:40;background:rgba(15,15,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.bar{position:sticky;top:0;z-index:40;background:rgba(251,247,241,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.bar .cont{display:flex;align-items:center;justify-content:space-between;height:58px;gap:.6rem}
 header.bar h1{font-size:1.5rem}
-.rol{font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:6px;background:var(--rojo);color:#fff;vertical-align:middle;margin-left:.4rem;font-family:Inter;letter-spacing:.05em}
+.rol{font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:6px;background:var(--marino);color:#fff;vertical-align:middle;margin-left:.4rem;font-family:Inter;letter-spacing:.05em}
 .tabs{display:flex;gap:.3rem;overflow-x:auto;padding:.7rem 0;scrollbar-width:none;position:sticky;top:58px;background:var(--bg);z-index:30}
 .tabs button{padding:.5rem .9rem;border-radius:999px;font-weight:600;font-size:.88rem;color:var(--mut);white-space:nowrap;border:1px solid transparent}
-.tabs button.act{background:var(--card2);color:var(--txt);border-color:var(--line)}
+.tabs button.act{background:var(--marino);color:#fff;border-color:var(--marino)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.4rem 0 1rem}
 .stat{padding:.8rem}
-.stat b{font-family:"Bebas Neue";font-size:2rem;display:block;line-height:1}
+.stat b{font-family:"Bebas Neue";font-size:2rem;display:block;line-height:1;color:var(--marino)}
 .stat span{font-size:.75rem;color:var(--mut)}
-.proxima{display:flex;align-items:center;gap:1rem;border-left:4px solid var(--rojo);margin-bottom:1rem}
-.proxima .cuenta{font-family:"Bebas Neue";font-size:2.4rem;color:var(--rojo);line-height:1;min-width:80px;text-align:center}
+.proxima{display:flex;align-items:center;gap:1rem;border-left:4px solid var(--rojo);margin-bottom:1rem;background:#fff8f1}
+.proxima .cuenta{font-family:"Bebas Neue";font-size:2.4rem;color:var(--rojo2);line-height:1;min-width:80px;text-align:center}
 .navdia{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
 .navdia input{flex:1}
 .cita{display:grid;grid-template-columns:64px 1fr;gap:.8rem;align-items:start}
-.cita .hora{font-family:"Bebas Neue";font-size:1.4rem;line-height:1.1;text-align:center;padding-top:.15rem}
+.cita .hora{font-family:"Bebas Neue";font-size:1.4rem;color:var(--marino);line-height:1.1;text-align:center;padding-top:.15rem}
 .cita .hora small{display:block;font-family:Inter;font-size:.7rem;color:var(--mut)}
 .cita h3{font-size:1.35rem}
 .cita .acc{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
 .cita.nueva{animation:brillo 2s 2}
-@keyframes brillo{50%{border-color:var(--verde);box-shadow:0 0 0 3px rgba(47,191,113,.25)}}
+@keyframes brillo{50%{border-color:var(--verde);box-shadow:0 0 0 3px rgba(31,157,85,.25)}}
 .lista{display:grid;gap:.6rem}
 .grupo-dia{font-family:"Bebas Neue";font-size:1.4rem;color:var(--mut);margin:1.2rem 0 .5rem}
 #vistaPanel>.cont{padding-bottom:6rem}
 .fab{position:fixed;right:1rem;bottom:1rem;z-index:50;box-shadow:var(--sh)}
 .fila-form{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .dia-h{display:grid;grid-template-columns:110px auto 1fr 1fr;gap:.5rem;align-items:center;padding:.4rem 0;border-bottom:1px dashed var(--line)}
-.dia-h input[type=checkbox]{width:20px;height:20px;accent-color:var(--rojo)}
+.dia-h input[type=checkbox]{width:20px;height:20px;accent-color:var(--marino)}
 .serv-ed{display:grid;gap:.5rem;padding:1rem}
 .serv-ed .g{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.5rem}
-code.url{display:block;word-break:break-all;background:var(--card2);padding:.7rem;border-radius:10px;font-size:.78rem;margin:.6rem 0}
+code.url{display:block;word-break:break-all;background:var(--card2);color:var(--marino);padding:.7rem;border-radius:10px;font-size:.78rem;margin:.6rem 0}
 ol.pasos-g{padding-left:1.2rem;display:grid;gap:.4rem;font-size:.92rem}
 table.roles{width:100%;border-collapse:collapse;font-size:.9rem}
 table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--line);text-align:left}
-.aviso{background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.35);border-radius:12px;padding:.8rem 1rem;font-size:.88rem;margin-bottom:1rem}
+.aviso{background:#fff6e5;border:1px solid #f2d39b;border-radius:12px;padding:.8rem 1rem;font-size:.88rem;margin-bottom:1rem}
 </style>
 </head>
 <body>
@@ -313,6 +313,7 @@ async function pintarDia() {
 }
 function tarjeta(c) {
   const futura = new Date(c.fin) > Date.now();
+  const msgCanc = `Hola ${c.nombre.split(" ")[0]}, una disculpa: tuvimos que cancelar tu cita del ${fFecha(c.inicio)} a las ${fHora(c.inicio)}. ¿Te acomoda otro horario? 🙏`;
   const msgRec = `Hola ${c.nombre.split(" ")[0]} 👋 Te recordamos tu cita en ${CFG.nombre_negocio}:\n✂️ ${c.servicio_nombre}\n📅 ${fFecha(c.inicio)}\n🕐 ${fHora(c.inicio)}\n¿Nos confirmas tu asistencia?`;
   return `<div class="card cita ${nuevasIds.has(c.id) ? "nueva" : ""}" style="${c.estado === "cancelada" ? "opacity:.55" : ""}">
     <div class="hora">${fHora(c.inicio).replace(/\s?[ap]\.?\s?m\.?/i, "")}<small>${fHora(c.inicio).match(/[ap]\.?\s?m\.?/i)?.[0] || ""}</small></div>
@@ -324,10 +325,10 @@ function tarjeta(c) {
       ${c.notas ? `<div style="font-size:.88rem;margin-top:.3rem">📝 ${esc(c.notas)}</div>` : ""}
       ${c.estado === "cancelada" ? `<div class="mut" style="font-size:.8rem">Cancelada por ${esc(c.cancelada_por || "—")}</div>` : ""}
       <div class="acc">
-        <a class="btn btn-wa btn-chico" target="_blank" rel="noopener" href="${linkWA(c.telefono, futura ? msgRec : `Hola ${c.nombre.split(" ")[0]}, gracias por visitarnos en ${CFG.nombre_negocio} 💈`)}">💬 WhatsApp</a>
+        <a class="btn btn-wa btn-chico" target="_blank" rel="noopener" href="${linkWA(c.telefono, c.estado === "cancelada" && futura ? msgCanc : futura ? msgRec : `Hola ${c.nombre.split(" ")[0]}, gracias por visitarnos en ${CFG.nombre_negocio} 💈 ¡Te esperamos pronto!`)}">💬 ${c.estado === "cancelada" && futura ? "Avisar cancelación" : futura ? "Recordar" : "Agradecer"}</a>
         ${c.estado !== "cancelada" ? `<a class="btn btn-borde btn-chico" target="_blank" rel="noopener" title="Agregar a Google Calendar" href="${calDuena(c)}">📅</a>` : ""}
         ${c.estado === "confirmada" && !futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','completada')">✓ Vino</button><button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','no_asistio')">✗ No vino</button>` : ""}
-        ${c.estado === "confirmada" && futura ? `<button class="btn btn-borde btn-chico" style="color:#ff6b7a" onclick="cancelarCita('${c.id}')">Cancelar</button>` : ""}
+        ${c.estado === "confirmada" && futura ? `<button class="btn btn-borde btn-chico peligro" onclick="cancelarCita('${c.id}')">Cancelar</button>` : ""}
         ${c.estado !== "confirmada" && futura ? `<button class="btn btn-borde btn-chico" onclick="cambiarEstado('${c.id}','confirmada')">↺ Reactivar</button>` : ""}
       </div>
     </div></div>`;
@@ -345,8 +346,7 @@ async function cancelarCita(id) {
   if (!confirm(`¿Cancelar la cita de ${c?.nombre}? Después puedes avisarle por WhatsApp.`)) return;
   const { error } = await sb.rpc("barb_cancelar", { p_id: id });
   if (error) return toast(errTxt(error), "error");
-  toast("Cita cancelada", "info"); await cargarCitas();
-  if (c && confirm("¿Avisarle al cliente por WhatsApp?")) window.open(linkWA(c.telefono, `Hola ${c.nombre.split(" ")[0]}, tuvimos que cancelar tu cita del ${fFecha(c.inicio)} a las ${fHora(c.inicio)}. ¿Te acomoda otro horario? 🙏`), "_blank");
+  toast("Cita cancelada. Usa “Avisar cancelación” para escribirle al cliente.", "info"); await cargarCitas();
 }
 
 // ---------- Próximas / Historial ----------
@@ -360,7 +360,7 @@ function pintarProximas() {
 }
 async function cargarHistorial() {
   const F = { todas: "Todas", completada: "Vinieron", no_asistio: "No vinieron", cancelada: "Canceladas" };
-  $("filtrosHist").innerHTML = Object.entries(F).map(([k, v]) => `<button class="chip btn-chico ${filtroHist === k ? "sel" : ""}" style="padding:.4rem .8rem;border-radius:999px;background:${filtroHist === k ? "var(--rojo)" : "var(--card2)"}" onclick="filtroHist='${k}';cargarHistorial()">${v}</button>`).join("");
+  $("filtrosHist").innerHTML = Object.entries(F).map(([k, v]) => `<button class="chip btn-chico ${filtroHist === k ? "sel" : ""}" style="padding:.4rem .8rem;border-radius:999px;background:${filtroHist === k ? "var(--marino)" : "#fff"};color:${filtroHist === k ? "#fff" : "var(--txt)"}" onclick="filtroHist='${k}';cargarHistorial()">${v}</button>`).join("");
   let q = sb.from("barb_citas").select("*").lt("inicio", new Date().toISOString()).gte("inicio", new Date(Date.now() - 60 * 864e5).toISOString()).order("inicio", { ascending: false }).limit(150);
   if (filtroHist !== "todas") q = q.eq("estado", filtroHist);
   const { data } = await q;
@@ -461,11 +461,11 @@ function pintarServicios() {
       <input name="duracion_min" type="number" min="10" max="240" step="5" value="${s.duracion_min}" title="Minutos"></div>
     <input name="descripcion" value="${esc(s.descripcion || "")}" placeholder="Descripción corta">
     <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-      <label style="margin:0;display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="activo" ${s.activo ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--rojo)"> Visible</label>
+      <label style="margin:0;display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="activo" ${s.activo ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--marino)"> Visible</label>
       <span class="mut" style="font-size:.8rem;flex:1">precio $ · minutos</span>
       <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},-1)">↑</button>
       <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},1)">↓</button>
-      <button type="button" class="btn btn-borde btn-chico" style="color:#ff6b7a" onclick="borrarServ('${s.id}')">Borrar</button>
+      <button type="button" class="btn btn-borde btn-chico peligro" onclick="borrarServ('${s.id}')">Borrar</button>
       <button class="btn btn-rojo btn-chico">Guardar</button></div></form>`).join("");
 }
 async function guardarServicio(e, f) {
