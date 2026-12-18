@@ -260,6 +260,10 @@ async function arrancar(session) {
     $("correoSin").textContent = email;
     if (m && !m.miembro_activo) { $("tituloSin").textContent = "Cuenta deshabilitada"; $("textoSin").innerHTML = `La cuenta <b>${esc(email)}</b> está deshabilitada. Comunícate con tu desarrollador.`; }
     else if (m && !m.activo) { $("tituloSin").textContent = "Servicio pausado"; $("textoSin").innerHTML = `Las reservas en línea de <b>${esc(m.nombre_negocio)}</b> están pausadas. Comunícate con tu desarrollador para reactivarlas.`; }
+    else {
+      const { data: esDev } = await sb.rpc("barb_es_dev");
+      if (esDev) { $("tituloSin").textContent = "Este panel es de los dueños"; $("textoSin").innerHTML = `Tu cuenta <b>${esc(email)}</b> es de desarrollador. Para probar un panel, agrégate como dueño de esa barbería en tu página de desarrollador. <br><br><a class="btn btn-rojo" href="dev.html">🛠️ Ir a mi página de desarrollador</a>`; }
+    }
     mostrar("vistaSinAcceso"); return;
   }
   NEG = neg.id; ROL = "duena";
