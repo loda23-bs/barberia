@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desarrolladores · Barberías</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e3a5f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="img/favicon.png">
+<style>
+.login{min-height:100vh;display:grid;place-items:center;padding:1rem}
+.login .card{width:100%;max-width:380px}
+header.bar{position:sticky;top:0;z-index:40;background:var(--marino);color:#fff}
+header.bar .cont{display:flex;align-items:center;justify-content:space-between;height:58px;gap:.6rem}
+header.bar h1{font-size:1.5rem;color:#fff}
+header.bar .btn-borde{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.tabs{display:flex;gap:.3rem;overflow-x:auto;padding:.8rem 0;scrollbar-width:none}
+.tabs button{padding:.5rem .9rem;border-radius:999px;font-weight:600;font-size:.88rem;color:var(--mut);white-space:nowrap;border:1px solid transparent}
+.tabs button.act{background:var(--marino);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem}
+.stat b{font-family:"Bebas Neue";font-size:2rem;display:block;line-height:1;color:var(--marino)}
+.stat span{font-size:.75rem;color:var(--mut)}
+.neg{display:grid;gap:.5rem}
+.neg .fila{display:flex;justify-content:space-between;gap:.6rem;align-items:start}
+.neg .acc{display:flex;gap:.4rem;flex-wrap:wrap}
+.neg.pausada{opacity:.75;border-style:dashed}
+.lista{display:grid;gap:.7rem}
+.e-on{background:rgba(31,157,85,.12);color:var(--verde)}
+.e-off{background:rgba(198,46,58,.1);color:var(--peligro)}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem}
+table.t td,table.t th{padding:.6rem .4rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.t th{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.form-linea{display:grid;grid-template-columns:1fr;gap:.5rem;margin-top:1rem}
+@media(min-width:640px){.form-linea{grid-template-columns:2fr 1.4fr auto}}
+.slug{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--mut);word-break:break-all}
+</style>
+</head>
+<body>
+<div class="poste"></div>
+
+<div class="login" id="vistaLogin">
+  <div class="card">
+    <h1 style="font-size:2.4rem">Desarrolladores</h1>
+    <p class="mut" style="font-size:.9rem">Administra todas las barberías y sus cuentas.</p>
+    <form id="formLogin">
+      <label>Correo</label><input id="lEmail" type="email" autocomplete="email" required>
+      <label>Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
+      <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div class="login oculto" id="vistaNoDev">
+  <div class="card" style="text-align:center">
+    <h2 style="font-size:2rem">Solo desarrolladores</h2>
+    <p class="mut" style="margin:.6rem 0 1rem">La cuenta <b id="correoNo"></b> no es de desarrollador (o está deshabilitada).</p>
+    <a class="btn btn-borde" href="admin.html">Ir al panel de la barbería</a>
+    <button class="btn btn-rojo" style="margin-top:.6rem" onclick="salir()">Cerrar sesión</button>
+  </div>
+</div>
+
+<div class="oculto" id="vistaDev">
+  <header class="bar"><div class="cont">
+    <h1>🛠️ Slaris · Barberías</h1>
+    <button class="btn btn-borde btn-chico" onclick="salir()">Salir</button>
+  </div></header>
+  <div class="cont" style="padding-bottom:4rem">
+    <nav class="tabs" id="tabs">
+      <button data-t="negocios" class="act">💈 Barberías</button>
+      <button data-t="cuentas">👤 Cuentas de dueñas</button>
+      <button data-t="devs">🛠️ Desarrolladores</button>
+    </nav>
+
+    <!-- BARBERÍAS -->
+    <div data-v="negocios">
+      <div class="stats">
+        <div class="card stat"><b id="sAct">0</b><span>barberías activas</span></div>
+        <div class="card stat"><b id="sPau">0</b><span>pausadas</span></div>
+        <div class="card stat"><b id="sCit">0</b><span>citas este mes</span></div>
+      </div>
+      <div class="lista" id="listaNeg"></div>
+      <form class="card" id="formNeg" style="margin-top:1rem">
+        <h2 style="font-size:1.6rem">+ Nueva barbería</h2>
+        <label>Nombre</label><input id="nNom" required placeholder="Barbería Don Ramón">
+        <label>Link (se genera solo)</label><input id="nSlug" required pattern="[a-z0-9-]{3,40}" placeholder="don-ramon">
+        <label>WhatsApp (10 dígitos)</label><input id="nWA" inputmode="tel" placeholder="5512345678">
+        <label>Correo de la dueña (opcional)</label><input id="nDuena" type="email" placeholder="duena@correo.com">
+        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="nServ" checked style="width:18px;height:18px;accent-color:var(--marino)"> Crear servicios de ejemplo (corte, fade, barba, tinte…)</label>
+        <button class="btn btn-rojo" style="width:100%;margin-top:1rem">Crear barbería</button>
+      </form>
+    </div>
+
+    <!-- CUENTAS -->
+    <div data-v="cuentas" class="oculto">
+      <div class="card">
+        <h2 style="font-size:1.6rem">Cuentas de dueñas</h2>
+        <p class="mut" style="font-size:.85rem;margin:.2rem 0 .6rem">Una cuenta <b>deshabilitada</b> ya no puede entrar al panel de su barbería. Los clientes no tienen cuenta.</p>
+        <div style="overflow-x:auto"><table class="t"><thead><tr><th>Correo</th><th>Barbería</th><th>Estado</th><th></th></tr></thead><tbody id="tablaMiem"></tbody></table></div>
+        <form class="form-linea" id="formMiem">
+          <input id="mEmail" type="email" placeholder="correo@ejemplo.com" required>
+          <select id="mNeg" required></select>
+          <button class="btn btn-rojo btn-chico">Dar acceso</button>
+        </form>
+        <p class="mut" style="font-size:.78rem;margin-top:.6rem">La dueña crea su cuenta en el panel (“Crear cuenta de personal”) con ese mismo correo.</p>
+      </div>
+    </div>
+
+    <!-- DESARROLLADORES -->
+    <div data-v="devs" class="oculto">
+      <div class="card">
+        <h2 style="font-size:1.6rem">Desarrolladores</h2>
+        <p class="mut" style="font-size:.85rem;margin:.2rem 0 .6rem">Tienen acceso total: todas las barberías, cuentas y esta página.</p>
+        <table class="t"><thead><tr><th>Correo</th><th>Estado</th><th></th></tr></thead><tbody id="tablaDevs"></tbody></table>
+        <form class="form-linea" id="formDev" style="grid-template-columns:1fr auto">
+          <input id="dEmail" type="email" placeholder="correo@ejemplo.com" required>
+          <button class="btn btn-rojo btn-chico">Agregar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal editar barbería -->
+<div class="modal oculto" id="modalEdit">
+  <div class="caja">
+    <button class="x" onclick="$('modalEdit').classList.add('oculto')">×</button>
+    <h2 style="font-size:2rem">Editar barbería</h2>
+    <form id="formEdit">
+      <label>Nombre</label><input id="eNom" required>
+      <label>Link</label><input id="eSlug" required pattern="[a-z0-9-]{3,40}">
+      <label>WhatsApp (con 52)</label><input id="eWA" inputmode="tel">
+      <label>Notas privadas (pagos, contacto…)</label><textarea id="eNotas" rows="3" placeholder="Ej. paga $400 el día 5 · prueba gratis hasta 15 ene"></textarea>
+      <button class="btn btn-rojo" style="width:100%;margin-top:1rem">Guardar</button>
+      <button type="button" class="btn btn-borde peligro" style="width:100%;margin-top:.6rem" onclick="borrarNeg()">Borrar barbería y todos sus datos</button>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let NEGS = [], MIEMS = [], DEVS = [], YO = "", editando = null;
+const base = location.href.replace(/dev\.html.*$/, "");
+const SERV_EJEMPLO = [
+  ["Corte clásico", "Tijera y máquina", 150, 30], ["Fade / Degradado", "Bajo, medio o alto", 180, 45],
+  ["Arreglo de barba", "Navaja y toalla caliente", 100, 30], ["Corte + barba", "El combo completo", 250, 60],
+  ["Corte infantil", "Hasta 12 años", 120, 30], ["Cejas", "Perfilado con navaja", 50, 10],
+  ["Tinte / color completo", "Color parejo", 450, 120], ["Mechas / rayitos", "Decoloración por secciones", 650, 150],
+  ["Retoque de raíz o matiz", "Igualar color", 300, 60],
+];
+
+// ---------- Sesión ----------
+$("formLogin").onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+  if (error) toast(errTxt(error), "error");
+};
+async function salir() { await sb.auth.signOut(); location.reload(); }
+const vistas = (id) => ["vistaLogin", "vistaNoDev", "vistaDev"].forEach((v) => $(v).classList.toggle("oculto", v !== id));
+let listo = false;
+sb.auth.onAuthStateChange((ev, s) => setTimeout(async () => {
+  if (!s) { vistas("vistaLogin"); listo = false; return; }
+  if (listo) return; listo = true;
+  YO = s.user.email.toLowerCase();
+  const { data: esDev } = await sb.rpc("barb_es_dev");
+  if (!esDev) { $("correoNo").textContent = YO; vistas("vistaNoDev"); return; }
+  vistas("vistaDev"); cargarTodo();
+}, 0));
+
+$("tabs").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("act", x === b));
+  document.querySelectorAll("[data-v]").forEach((v) => v.classList.toggle("oculto", v.dataset.v !== b.dataset.t));
+};
+
+async function cargarTodo() {
+  const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0, 0, 0, 0);
+  const [n, m, d, c] = await Promise.all([
+    sb.from("barb_negocios").select("*").order("creado"),
+    sb.from("barb_miembros").select("*").order("creado"),
+    sb.from("barb_devs").select("*").order("creado"),
+    sb.from("barb_citas").select("negocio_id,estado").gte("inicio", inicioMes.toISOString()).neq("estado", "cancelada"),
+  ]);
+  if (n.error) return toast(errTxt(n.error), "error");
+  NEGS = n.data || []; MIEMS = m.data || []; DEVS = d.data || [];
+  const porNeg = {}; (c.data || []).forEach((x) => (porNeg[x.negocio_id] = (porNeg[x.negocio_id] || 0) + 1));
+  $("sAct").textContent = NEGS.filter((x) => x.activo).length;
+  $("sPau").textContent = NEGS.filter((x) => !x.activo).length;
+  $("sCit").textContent = (c.data || []).length;
+  pintarNegocios(porNeg); pintarMiembros(); pintarDevs();
+}
+
+// ---------- Barberías ----------
+function pintarNegocios(porNeg) {
+  $("listaNeg").innerHTML = NEGS.map((g) => {
+    const duenas = MIEMS.filter((m) => m.negocio_id === g.id);
+    const link = `${base}?b=${g.slug}`;
+    return `<div class="card neg ${g.activo ? "" : "pausada"}">
+      <div class="fila"><div><h3 style="font-size:1.5rem">${esc(g.nombre_negocio)}</h3><div class="slug">${esc(link)}</div></div>
+        <span class="estado ${g.activo ? "e-on" : "e-off"}">${g.activo ? "activa" : "pausada"}</span></div>
+      <div class="mut" style="font-size:.85rem">📅 ${porNeg[g.id] || 0} citas este mes · 👤 ${duenas.length ? duenas.map((m) => esc(m.email) + (m.activo ? "" : " (deshabilitada)")).join(", ") : "sin dueña asignada"}</div>
+      ${g.notas_dev ? `<div style="font-size:.85rem">📝 ${esc(g.notas_dev)}</div>` : ""}
+      <div class="acc">
+        <a class="btn btn-borde btn-chico" target="_blank" rel="noopener" href="${conB("index.html", g.slug)}">🌐 Página</a>
+        <a class="btn btn-borde btn-chico" target="_blank" rel="noopener" href="${conB("admin.html", g.slug)}">📋 Panel</a>
+        <button class="btn btn-borde btn-chico" onclick="copiar('${link}')">🔗 Copiar link</button>
+        <button class="btn btn-borde btn-chico" onclick="abrirEdit('${g.id}')">✏️ Editar</button>
+        <button class="btn ${g.activo ? "btn-borde peligro" : "btn-rojo"} btn-chico" onclick="toggleNeg('${g.id}')">${g.activo ? "⏸ Pausar" : "▶ Reactivar"}</button>
+      </div></div>`;
+  }).join("") || `<div class="card vacio">Aún no hay barberías. Crea la primera abajo.</div>`;
+  $("mNeg").innerHTML = NEGS.map((g) => `<option value="${g.id}">${esc(g.nombre_negocio)}</option>`).join("");
+}
+$("nNom").oninput = () => { if (!$("nSlug").dataset.tocado) $("nSlug").value = slugDe($("nNom").value); };
+$("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; $("nSlug").value = slugDe($("nSlug").value); };
+$("formNeg").onsubmit = async (e) => {
+  e.preventDefault();
+  const tel = $("nWA").value.replace(/\D/g, "");
+  const fila = { nombre_negocio: $("nNom").value.trim(), slug: $("nSlug").value.trim() };
+  if (tel) fila.whatsapp = tel.length === 10 ? "52" + tel : tel;
+  const { data, error } = await sb.from("barb_negocios").insert(fila).select().single();
+  if (error) return toast(/duplicate|unique/i.test(error.message) ? "Ese link ya está en uso, elige otro" : errTxt(error), "error");
+  if ($("nServ").checked) await sb.from("barb_servicios").insert(SERV_EJEMPLO.map(([nombre, descripcion, precio, duracion_min], i) => ({ negocio_id: data.id, nombre, descripcion, precio, duracion_min, orden: i + 1 })));
+  const duena = $("nDuena").value.trim().toLowerCase();
+  if (duena) await sb.from("barb_miembros").insert({ negocio_id: data.id, email: duena });
+  e.target.reset(); delete $("nSlug").dataset.tocado; toast(`“${data.nombre_negocio}” creada ✅`); cargarTodo();
+};
+async function toggleNeg(id) {
+  const g = NEGS.find((x) => x.id === id);
+  if (g.activo && !confirm(`¿Pausar “${g.nombre_negocio}”? Su página dejará de recibir reservas y la dueña no podrá entrar al panel.`)) return;
+  const { error } = await sb.from("barb_negocios").update({ activo: !g.activo }).eq("id", id);
+  if (error) return toast(errTxt(error), "error");
+  toast(g.activo ? "Barbería pausada" : "Barbería reactivada"); cargarTodo();
+}
+function abrirEdit(id) {
+  editando = NEGS.find((x) => x.id === id);
+  $("eNom").value = editando.nombre_negocio; $("eSlug").value = editando.slug; $("eWA").value = editando.whatsapp || ""; $("eNotas").value = editando.notas_dev || "";
+  $("modalEdit").classList.remove("oculto");
+}
+$("formEdit").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = { nombre_negocio: $("eNom").value.trim(), slug: slugDe($("eSlug").value), whatsapp: $("eWA").value.replace(/\D/g, ""), notas_dev: $("eNotas").value.trim() || null };
+  if (d.slug !== editando.slug && !confirm("Cambiar el link hará que el link anterior deje de funcionar. ¿Continuar?")) return;
+  const { error } = await sb.from("barb_negocios").update(d).eq("id", editando.id);
+  if (error) return toast(/duplicate|unique/i.test(error.message) ? "Ese link ya está en uso" : errTxt(error), "error");
+  $("modalEdit").classList.add("oculto"); toast("Guardado"); cargarTodo();
+};
+async function borrarNeg() {
+  const nombre = prompt(`Esto borra “${editando.nombre_negocio}” con TODAS sus citas y servicios, y no se puede deshacer.\nEscribe el nombre exacto para confirmar:`);
+  if (nombre !== editando.nombre_negocio) return toast("No se borró nada", "info");
+  const { error } = await sb.from("barb_negocios").delete().eq("id", editando.id);
+  if (error) return toast(errTxt(error), "error");
+  $("modalEdit").classList.add("oculto"); toast("Barbería borrada", "info"); cargarTodo();
+}
+
+// ---------- Cuentas de dueñas ----------
+function pintarMiembros() {
+  const nom = (id) => NEGS.find((g) => g.id === id)?.nombre_negocio || "—";
+  $("tablaMiem").innerHTML = MIEMS.map((m) => `<tr>
+    <td>${esc(m.email)}</td><td>${esc(nom(m.negocio_id))}</td>
+    <td><span class="estado ${m.activo ? "e-on" : "e-off"}">${m.activo ? "activa" : "deshabilitada"}</span></td>
+    <td style="text-align:right;white-space:nowrap">
+      <button class="btn btn-borde btn-chico ${m.activo ? "peligro" : ""}" onclick="toggleMiem('${m.negocio_id}','${esc(m.email)}',${!m.activo})">${m.activo ? "Deshabilitar" : "Habilitar"}</button>
+      <button class="btn btn-borde btn-chico" title="Quitar acceso" onclick="quitarMiem('${m.negocio_id}','${esc(m.email)}')">🗑</button></td></tr>`).join("")
+    || `<tr><td colspan="4" class="mut">Aún no hay cuentas de dueñas.</td></tr>`;
+}
+$("formMiem").onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.from("barb_miembros").upsert({ negocio_id: $("mNeg").value, email: $("mEmail").value.trim().toLowerCase(), activo: true });
+  if (error) return toast(errTxt(error), "error");
+  e.target.reset(); toast("Acceso dado ✅"); cargarTodo();
+};
+async function toggleMiem(neg, email, activo) {
+  const { error } = await sb.from("barb_miembros").update({ activo }).eq("negocio_id", neg).eq("email", email);
+  if (error) return toast(errTxt(error), "error");
+  toast(activo ? "Cuenta habilitada" : "Cuenta deshabilitada", "info"); cargarTodo();
+}
+async function quitarMiem(neg, email) {
+  if (!confirm(`¿Quitar a ${email} de esta barbería?`)) return;
+  const { error } = await sb.from("barb_miembros").delete().eq("negocio_id", neg).eq("email", email);
+  if (error) return toast(errTxt(error), "error");
+  cargarTodo();
+}
+
+// ---------- Desarrolladores ----------
+function pintarDevs() {
+  $("tablaDevs").innerHTML = DEVS.map((d) => `<tr><td>${esc(d.email)}${d.email === YO ? " <span class='mut'>(tú)</span>" : ""}</td>
+    <td><span class="estado ${d.activo ? "e-on" : "e-off"}">${d.activo ? "activo" : "deshabilitado"}</span></td>
+    <td style="text-align:right">${d.email === YO ? "" : `<button class="btn btn-borde btn-chico ${d.activo ? "peligro" : ""}" onclick="toggleDev('${esc(d.email)}',${!d.activo})">${d.activo ? "Deshabilitar" : "Habilitar"}</button>
+      <button class="btn btn-borde btn-chico" onclick="quitarDev('${esc(d.email)}')">🗑</button>`}</td></tr>`).join("");
+}
+$("formDev").onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.from("barb_devs").upsert({ email: $("dEmail").value.trim().toLowerCase(), activo: true });
+  if (error) return toast(errTxt(error), "error");
+  e.target.reset(); toast("Desarrollador agregado"); cargarTodo();
+};
+async function toggleDev(email, activo) {
+  const { error } = await sb.from("barb_devs").update({ activo }).eq("email", email);
+  if (error) return toast(errTxt(error), "error");
+  cargarTodo();
+}
+async function quitarDev(email) {
+  if (!confirm(`¿Quitar a ${email} como desarrollador?`)) return;
+  const { error } = await sb.from("barb_devs").delete().eq("email", email);
+  if (error) return toast(errTxt(error), "error");
+  cargarTodo();
+}
+function copiar(t) { navigator.clipboard.writeText(t).then(() => toast("Link copiado ✅"), () => toast("No se pudo copiar", "error")); }
+</script>
+</body>
+</html>

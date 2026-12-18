@@ -59,3 +59,8 @@ const errTxt = (e) => {
   if (/Password should be/i.test(m)) return "La contraseña debe tener al menos 6 caracteres";
   return m;
 };
+
+// ---- Barbería actual (cada barbería tiene su link: ?b=su-link) ----
+const SLUG = (new URLSearchParams(location.search).get("b") || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+const conB = (pagina, slug = SLUG) => (slug ? `${pagina}?b=${encodeURIComponent(slug)}` : pagina);
+const slugDe = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);

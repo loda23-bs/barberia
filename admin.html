@@ -60,22 +60,22 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
 <div class="login" id="vistaLogin">
   <div class="card">
     <h1 style="font-size:2.4rem">Panel de la barbería</h1>
-    <p class="mut" style="font-size:.9rem">Solo para la dueña y los desarrolladores.</p>
+    <p class="mut" style="font-size:.9rem">Para las dueñas y dueños de la barbería.</p>
     <form id="formLogin">
       <label>Correo</label><input id="lEmail" type="email" autocomplete="email" required>
       <label>Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
       <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Entrar</button>
     </form>
     <button class="mut" style="width:100%;margin-top:1rem;font-size:.85rem" onclick="crearCuentaPersonal()">¿Eres nueva/o? Crear cuenta de personal</button>
-    <p class="mut" style="font-size:.78rem;margin-top:.6rem">Después de crearla, el desarrollador te da acceso desde su panel.</p>
+    <p class="mut" style="font-size:.78rem;margin-top:.6rem">Después de crearla, tu desarrollador te da acceso a tu barbería.</p>
   </div>
 </div>
 
 <!-- SIN ACCESO -->
 <div class="login oculto" id="vistaSinAcceso">
   <div class="card" style="text-align:center">
-    <h2 style="font-size:2rem">Sin acceso al panel</h2>
-    <p class="mut" style="margin:.6rem 0 1rem">Tu cuenta (<b id="correoSin"></b>) todavía no tiene acceso. Pide al desarrollador que la agregue como dueña.</p>
+    <h2 style="font-size:2rem" id="tituloSin">Sin acceso al panel</h2>
+    <p class="mut" style="margin:.6rem 0 1rem" id="textoSin">Tu cuenta (<b id="correoSin"></b>) todavía no tiene acceso. Pide a tu desarrollador que te agregue a tu barbería.</p>
     <a href="index.html" class="btn btn-borde">Ir a la página de clientes</a>
     <button class="btn btn-rojo" style="margin-top:.6rem" onclick="salir()">Cerrar sesión</button>
   </div>
@@ -85,7 +85,9 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
 <div class="oculto" id="vistaPanel">
   <header class="bar"><div class="cont">
     <h1><span id="nNegocio">Barbería</span><span class="rol" id="badgeRol">DUEÑA</span></h1>
-    <div style="display:flex;gap:.4rem">
+    <div style="display:flex;gap:.4rem;align-items:center">
+      <select id="selNegocio" class="oculto" style="width:auto;padding:.4rem .6rem;font-size:.85rem" onchange="location.search='?b='+this.value"></select>
+      <a class="btn btn-borde btn-chico" id="btnVerPagina" target="_blank" rel="noopener" title="Ver mi página">🌐</a>
       <button class="btn btn-borde btn-chico" id="btnAvisos" onclick="activarAvisos()">🔔</button>
       <button class="btn btn-borde btn-chico" onclick="salir()">Salir</button>
     </div>
@@ -98,7 +100,6 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
       <button data-t="google">🟦 Google Calendar</button>
       <button data-t="servicios">✂️ Servicios</button>
       <button data-t="ajustes">⚙️ Ajustes</button>
-      <button data-t="dev" class="soloDev oculto">🛠️ Desarrollador</button>
     </nav>
 
     <!-- AGENDA -->
@@ -176,24 +177,6 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
       </form>
     </div>
 
-    <!-- DESARROLLADOR -->
-    <div data-v="dev" class="oculto">
-      <div class="card" style="margin-bottom:1rem">
-        <h2 style="font-size:1.8rem">Cuentas con acceso al panel</h2>
-        <p class="mut" style="font-size:.88rem;margin:.3rem 0 .8rem"><b>Desarrollador</b>: todo, incluido dar accesos. <b>Dueña</b>: citas, servicios, ajustes y Google Calendar. Los clientes no necesitan cuenta.</p>
-        <table class="roles"><thead><tr><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody id="tablaRoles"></tbody></table>
-        <form id="formRol" style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;margin-top:1rem">
-          <input id="rEmail" type="email" placeholder="correo@ejemplo.com" required>
-          <select id="rRol" style="width:auto"><option value="duena">Dueña</option><option value="dev">Desarrollador</option></select>
-          <button class="btn btn-rojo btn-chico">Dar acceso</button>
-        </form>
-        <p class="mut" style="font-size:.8rem;margin-top:.6rem">La persona crea su cuenta en la pantalla de entrada del panel (“Crear cuenta de personal”) y entra con ese correo.</p>
-      </div>
-      <div class="card">
-        <h3 style="font-size:1.4rem">Info técnica</h3>
-        <p class="mut" style="font-size:.85rem">Supabase: <code id="infoSb"></code><br>Tablas: barb_citas, barb_servicios, barb_config, barb_roles, barb_secretos<br>Función iCal: barberia-ical</p>
-      </div>
-    </div>
   </div>
   <button class="btn btn-rojo fab" onclick="abrirNueva()">+ Nueva cita</button>
 </div>
@@ -222,7 +205,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
 <script src="config.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-let CFG, ROL, SERVS = [], CITAS = [], URL_ICAL = "", canal = null, nuevasIds = new Set();
+let NEG = null, CFG, ROL, SERVS = [], CITAS = [], URL_ICAL = "", canal = null, nuevasIds = new Set();
 let diaAgenda = diaISO(new Date()), filtroHist = "todas";
 
 // ---------- Sesión y rol ----------
@@ -244,12 +227,29 @@ let arrancado = false;
 async function arrancar(session) {
   if (!session) { mostrar("vistaLogin"); arrancado = false; return; }
   if (arrancado) return; arrancado = true;
-  const { data: rol } = await sb.rpc("barb_mi_rol");
-  ROL = rol;
-  if (ROL !== "dev" && ROL !== "duena") { $("correoSin").textContent = session.user.email; mostrar("vistaSinAcceso"); return; }
+  const email = session.user.email;
+  const [{ data: mios }, { data: esDev }] = await Promise.all([sb.rpc("barb_mis_negocios"), sb.rpc("barb_es_dev")]);
+  const validos = (mios || []).filter((n) => n.activo && n.miembro_activo);
+  let neg = validos.find((n) => n.slug === SLUG) || (!SLUG && validos[0]);
+  if (!neg && esDev) { // el desarrollador puede abrir el panel de cualquier barbería desde dev.html
+    if (!SLUG) { location.href = "dev.html"; return; }
+    const { data } = await sb.from("barb_negocios").select("id,slug,nombre_negocio,activo").eq("slug", SLUG).maybeSingle();
+    neg = data;
+  }
+  if (!neg) {
+    const m = (mios || []).find((n) => !SLUG || n.slug === SLUG);
+    $("correoSin").textContent = email;
+    if (m && !m.miembro_activo) { $("tituloSin").textContent = "Cuenta deshabilitada"; $("textoSin").innerHTML = `La cuenta <b>${esc(email)}</b> está deshabilitada. Comunícate con tu desarrollador.`; }
+    else if (m && !m.activo) { $("tituloSin").textContent = "Servicio pausado"; $("textoSin").innerHTML = `Las reservas en línea de <b>${esc(m.nombre_negocio)}</b> están pausadas. Comunícate con tu desarrollador para reactivarlas.`; }
+    mostrar("vistaSinAcceso"); return;
+  }
+  NEG = neg.id; ROL = esDev && !validos.some((n) => n.id === neg.id) ? "dev" : "duena";
+  if (validos.length > 1) {
+    $("selNegocio").innerHTML = validos.map((n) => `<option value="${esc(n.slug)}" ${n.id === NEG ? "selected" : ""}>${esc(n.nombre_negocio)}</option>`).join("");
+    $("selNegocio").classList.remove("oculto");
+  }
   mostrar("vistaPanel");
-  $("badgeRol").textContent = ROL === "dev" ? "DESARROLLADOR" : "DUEÑA";
-  document.querySelectorAll(".soloDev").forEach((e) => e.classList.toggle("oculto", ROL !== "dev"));
+  $("badgeRol").textContent = ROL === "dev" ? "VISTA DEV" : "DUEÑA";
   await Promise.all([cargarConfig(), cargarServicios()]);
   await cargarCitas();
   suscribir();
@@ -264,24 +264,24 @@ $("tabs").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("act", x === b));
   document.querySelectorAll("[data-v]").forEach((v) => v.classList.toggle("oculto", v.dataset.v !== b.dataset.t));
-  ({ proximas: pintarProximas, historial: cargarHistorial, google: cargarIcal, servicios: pintarServicios, ajustes: pintarAjustes, dev: cargarRoles })[b.dataset.t]?.();
+  ({ proximas: pintarProximas, historial: cargarHistorial, google: cargarIcal, servicios: pintarServicios, ajustes: pintarAjustes, })[b.dataset.t]?.();
 };
 
 // ---------- Datos ----------
 async function cargarConfig() {
-  const { data } = await sb.from("barb_config").select("*").eq("id", 1).single();
-  CFG = data; $("nNegocio").textContent = CFG.nombre_negocio;
+  const { data } = await sb.from("barb_negocios").select("*").eq("id", NEG).single();
+  CFG = data; $("btnVerPagina").href = conB("index.html", CFG.slug); $("nNegocio").textContent = CFG.nombre_negocio;
   document.querySelectorAll(".nNeg2").forEach((e) => (e.textContent = CFG.nombre_negocio));
   document.title = `Panel · ${CFG.nombre_negocio}`;
 }
 async function cargarServicios() {
-  const { data } = await sb.from("barb_servicios").select("*").order("orden");
+  const { data } = await sb.from("barb_servicios").select("*").eq("negocio_id", NEG).order("orden");
   SERVS = data || [];
 }
 async function cargarCitas() {
   // ventana: hoy -1 día a +30 días (para agenda, próximas y recordatorios)
   const desde = new Date(Date.now() - 2 * 864e5).toISOString(), hasta = new Date(Date.now() + 31 * 864e5).toISOString();
-  const { data, error } = await sb.from("barb_citas").select("*").gte("inicio", desde).lte("inicio", hasta).order("inicio");
+  const { data, error } = await sb.from("barb_citas").select("*").eq("negocio_id", NEG).gte("inicio", desde).lte("inicio", hasta).order("inicio");
   if (error) return toast(errTxt(error), "error");
   CITAS = data || [];
   pintarTodo();
@@ -316,7 +316,7 @@ async function pintarDia() {
   const fuera = !lista.length && (new Date(diaAgenda) < Date.now() - 2 * 864e5 || new Date(diaAgenda) > Date.now() + 30 * 864e5);
   if (fuera) { // día fuera de la ventana cargada
     const ini = new Date(diaAgenda + "T00:00:00-06:00"), fin = new Date(ini.getTime() + 864e5);
-    const { data } = await sb.from("barb_citas").select("*").gte("inicio", ini.toISOString()).lt("inicio", fin.toISOString()).order("inicio");
+    const { data } = await sb.from("barb_citas").select("*").eq("negocio_id", NEG).gte("inicio", ini.toISOString()).lt("inicio", fin.toISOString()).order("inicio");
     lista = data || [];
   }
   const r = CFG.horario[String(new Date(diaAgenda + "T12:00:00").getDay())];
@@ -400,7 +400,7 @@ function pintarProximas() {
 async function cargarHistorial() {
   const F = { todas: "Todas", completada: "Vinieron", no_asistio: "No vinieron", cancelada: "Canceladas" };
   $("filtrosHist").innerHTML = Object.entries(F).map(([k, v]) => `<button class="chip btn-chico ${filtroHist === k ? "sel" : ""}" style="padding:.4rem .8rem;border-radius:999px;background:${filtroHist === k ? "var(--marino)" : "#fff"};color:${filtroHist === k ? "#fff" : "var(--txt)"}" onclick="filtroHist='${k}';cargarHistorial()">${v}</button>`).join("");
-  let q = sb.from("barb_citas").select("*").lt("inicio", new Date().toISOString()).gte("inicio", new Date(Date.now() - 60 * 864e5).toISOString()).order("inicio", { ascending: false }).limit(150);
+  let q = sb.from("barb_citas").select("*").eq("negocio_id", NEG).lt("inicio", new Date().toISOString()).gte("inicio", new Date(Date.now() - 60 * 864e5).toISOString()).order("inicio", { ascending: false }).limit(150);
   if (filtroHist !== "todas") q = q.eq("estado", filtroHist);
   const { data } = await q;
   const total = (data || []).filter((c) => c.estado === "completada").reduce((a, c) => a + Number(c.precio || 0), 0);
@@ -409,7 +409,7 @@ async function cargarHistorial() {
 
 // ---------- Tiempo real + avisos ----------
 function suscribir() {
-  canal = sb.channel("barb-citas").on("postgres_changes", { event: "*", schema: "public", table: "barb_citas" }, (p) => {
+  canal = sb.channel("barb-citas").on("postgres_changes", { event: "*", schema: "public", table: "barb_citas", filter: `negocio_id=eq.${NEG}` }, (p) => {
     const c = p.new;
     if (p.eventType === "INSERT") {
       nuevasIds.add(c.id);
@@ -471,7 +471,7 @@ $("formNueva").onsubmit = async (e) => {
   const s = SERVS.find((x) => x.id === $("nServ").value), tel = $("nTel").value.replace(/\D/g, "");
   if (tel.length < 10) return toast("Teléfono de 10 dígitos", "error");
   const ini = new Date(`${$("nFecha").value}T${$("nHora").value}:00-06:00`);
-  const { error } = await sb.from("barb_citas").insert({ nombre: $("nNombre").value.trim(), telefono: tel, servicio_id: s.id, servicio_nombre: s.nombre, precio: s.precio,
+  const { error } = await sb.from("barb_citas").insert({ negocio_id: NEG, nombre: $("nNombre").value.trim(), telefono: tel, servicio_id: s.id, servicio_nombre: s.nombre, precio: s.precio,
     inicio: ini.toISOString(), fin: new Date(ini.getTime() + s.duracion_min * 6e4).toISOString(), notas: $("nNotas").value || null });
   if (error) return toast(errTxt(error), "error");
   $("modalNueva").classList.add("oculto"); e.target.reset(); toast("Cita guardada"); diaAgenda = diaISO(ini); cargarCitas();
@@ -479,14 +479,14 @@ $("formNueva").onsubmit = async (e) => {
 
 // ---------- Google Calendar ----------
 async function cargarIcal() {
-  const { data } = await sb.from("barb_secretos").select("ical_token").eq("id", 1).single();
+  const { data } = await sb.from("barb_negocio_secretos").select("ical_token").eq("negocio_id", NEG).single();
   URL_ICAL = `${SUPABASE_URL}/functions/v1/barberia-ical?token=${data.ical_token}`;
   $("urlIcal").textContent = URL_ICAL;
   $("btnAbrirGcal").href = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(URL_ICAL.replace(/^https/, "webcal"))}`;
 }
 async function regenerarToken() {
   if (!confirm("El enlace actual dejará de funcionar y tendrás que volver a suscribir Google Calendar. ¿Continuar?")) return;
-  const { error } = await sb.from("barb_secretos").update({ ical_token: crypto.randomUUID() }).eq("id", 1);
+  const { error } = await sb.from("barb_negocio_secretos").update({ ical_token: crypto.randomUUID() }).eq("negocio_id", NEG);
   if (error) return toast(errTxt(error), "error");
   cargarIcal(); toast("Enlace nuevo creado");
 }
@@ -515,7 +515,7 @@ async function guardarServicio(e, f) {
   toast("Servicio guardado"); await cargarServicios();
 }
 async function nuevoServicio() {
-  const { error } = await sb.from("barb_servicios").insert({ nombre: "Nuevo servicio", precio: 100, duracion_min: 30, orden: SERVS.length + 1, activo: false });
+  const { error } = await sb.from("barb_servicios").insert({ negocio_id: NEG, nombre: "Nuevo servicio", precio: 100, duracion_min: 30, orden: SERVS.length + 1, activo: false });
   if (error) return toast(errTxt(error), "error");
   await cargarServicios(); pintarServicios(); toast("Edita el servicio nuevo y márcalo como visible", "info");
 }
@@ -546,32 +546,11 @@ $("formAjustes").onsubmit = async (e) => {
   document.querySelectorAll(".dia-h").forEach((f) => { const [cb, a, b] = f.querySelectorAll("input"); horario[f.dataset.d] = cb.checked ? [a.value, b.value] : null; });
   const d = { nombre_negocio: $("cNombre").value.trim(), eslogan: $("cEslogan").value.trim(), whatsapp: $("cWA").value.replace(/\D/g, ""), direccion: $("cDir").value.trim(),
     intervalo_min: Number($("cIntervalo").value) || 30, horas_cancelar: Number($("cCancelar").value) || 0, horario };
-  const { error } = await sb.from("barb_config").update(d).eq("id", 1);
+  const { error } = await sb.from("barb_negocios").update(d).eq("id", NEG);
   if (error) return toast(errTxt(error), "error");
   toast("Ajustes guardados ✅"); await cargarConfig(); pintarDia();
 };
 
-// ---------- Desarrollador ----------
-async function cargarRoles() {
-  $("infoSb").textContent = SUPABASE_URL.replace("https://", "");
-  const { data } = await sb.from("barb_roles").select("*").order("rol");
-  $("tablaRoles").innerHTML = (data || []).map((r) => `<tr><td>${esc(r.email)}</td><td>${r.rol === "dev" ? "Desarrollador" : "Dueña"}</td>
-    <td style="text-align:right"><button class="btn btn-borde btn-chico" onclick="quitarRol('${esc(r.email)}')">Quitar</button></td></tr>`).join("");
-}
-$("formRol").onsubmit = async (e) => {
-  e.preventDefault();
-  const { error } = await sb.from("barb_roles").upsert({ email: $("rEmail").value.trim().toLowerCase(), rol: $("rRol").value });
-  if (error) return toast(errTxt(error), "error");
-  e.target.reset(); toast("Acceso dado"); cargarRoles();
-};
-async function quitarRol(email) {
-  const { data: { user } } = await sb.auth.getUser();
-  if (email === user.email.toLowerCase() && !confirm("Te vas a quitar el acceso a ti mismo. ¿Seguro?")) return;
-  if (!confirm(`¿Quitar el acceso de ${email}?`)) return;
-  const { error } = await sb.from("barb_roles").delete().eq("email", email);
-  if (error) return toast(errTxt(error), "error");
-  cargarRoles();
-}
 </script>
 </body>
 </html>

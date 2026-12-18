@@ -146,7 +146,7 @@ footer .cont{display:grid;gap:.6rem}
   <div class="cont">
     <div>© <span id="anio"></span> <span class="nNegocio">Barbería</span>. Todos los derechos reservados.</div>
     <div>Foto: “Jorj Barbershop In Iran” por jorj.barber (Flickr), dominio público CC0 1.0.</div>
-    <div><a href="admin.html">Acceso para el personal</a> · Hecho por Slaris</div>
+    <div><a href="admin.html" id="linkPanel">Acceso para la barbería</a> · Hecho por Slaris</div>
   </div>
 </footer>
 
@@ -169,15 +169,17 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const misDatos = () => LS.get("barb_cliente", { nombre: "", tel: "" });
-const misCitas = () => LS.get("barb_mis_citas", []); // [{id, codigo, servicios:[ids]}]
+const claveCitas = () => `barb_mis_citas_${CFG?.slug || SLUG}`;
+const misCitas = () => LS.get(claveCitas(), []); // [{id, codigo, servicios:[ids]}]
 
 // ---------- Carga inicial ----------
 async function init() {
-  const [{ data: cfg }, { data: serv }] = await Promise.all([
-    sb.from("barb_config").select("*").eq("id", 1).single(),
-    sb.from("barb_servicios").select("*").eq("activo", true).order("orden"),
-  ]);
+  if (!SLUG) return elegirBarberia();
+  const { data: cfg } = await sb.from("barb_negocios").select("*").eq("slug", SLUG).maybeSingle();
+  if (!cfg) return sinBarberia();
+  const { data: serv } = await sb.from("barb_servicios").select("*").eq("negocio_id", cfg.id).eq("activo", true).order("orden");
   CFG = cfg; SERVICIOS = serv || [];
+  $("linkPanel").href = conB("admin.html", CFG.slug);
   pintarNegocio(); pintarServicios(); pintarPaso(); cargarMisCitas();
   setInterval(pintarNegocio, 60000);
 }
@@ -209,6 +211,26 @@ function pintarServicios() {
     </div>`).join("") || '<div class="vacio">Pronto publicaremos los servicios.</div>';
 }
 function desdeTarjeta(id) { if (!R.sel.includes(id)) R.sel.push(id); R.hora = null; pasoActual = 1; pintarPaso(); $("reservar").scrollIntoView(); }
+
+// ---------- Sin barbería elegida ----------
+function pantallaSimple(html) {
+  document.querySelectorAll("section, .wa-flot, nav.links").forEach((e) => e.classList.add("oculto"));
+  const s = document.createElement("section");
+  s.innerHTML = `<div class="cont" style="max-width:560px;min-height:60vh">${html}</div>`;
+  document.querySelector("header.top").after(s);
+}
+async function elegirBarberia() {
+  const { data } = await sb.from("barb_negocios").select("slug,nombre_negocio,direccion").order("nombre_negocio");
+  document.title = "Elige tu barbería";
+  pantallaSimple(`<div class="kicker">Reservas en línea</div><h2 style="font-size:2.6rem;margin-bottom:1rem">Elige tu barbería</h2>
+    <div class="lista">${(data || []).map((n) => `<a class="card serv" style="text-decoration:none" href="?b=${encodeURIComponent(n.slug)}">
+      <div><h3>${esc(n.nombre_negocio)}</h3><div class="mut" style="font-size:.88rem">${esc(n.direccion || "")}</div></div><span class="btn btn-rojo btn-chico">Reservar</span></a>`).join("") || '<div class="card vacio">Aún no hay barberías.</div>'}</div>`);
+}
+function sinBarberia() {
+  document.title = "Barbería no disponible";
+  pantallaSimple(`<div class="card vacio" style="margin-top:2rem"><h2 style="font-size:2rem">Esta barbería no está disponible</h2>
+    <p style="margin:.6rem 0 1rem">El link no existe o las reservas en línea están pausadas por ahora.</p><a class="btn btn-borde" href="./">Ver barberías</a></div>`);
+}
 
 // ---------- Reserva paso a paso ----------
 const elegidos = () => SERVICIOS.filter((s) => R.sel.includes(s.id));
@@ -245,7 +267,7 @@ async function pintarPaso() {
       <div class="dias">${dias.map((d, i) => `<button class="chip ${d.iso === R.fecha ? "sel" : ""} ${d.abierto ? "" : "cerrado"}" onclick="R.fecha='${d.iso}';R.hora=null;pintarPaso()">
         ${i === 0 ? "Hoy" : i === 1 ? "Mañana" : DIAS[d.dow].slice(0, 3)}<small>${Number(d.iso.slice(8))} ${new Date(d.iso + "T12:00").toLocaleDateString("es-MX", { month: "short" })}</small></button>`).join("")}</div>
       <div id="horas" style="margin-top:1rem"><div class="vacio">Buscando horarios…</div></div>`;
-    const { data, error } = await sb.rpc("barb_disponibilidad_min", { p_fecha: R.fecha, p_minutos: totalMin() });
+    const { data, error } = await sb.rpc("barb_disponibilidad_neg", { p_negocio: CFG.id, p_fecha: R.fecha, p_minutos: totalMin() });
     const H = $("horas"); if (!H) return;
     if (error) { H.innerHTML = `<div class="vacio">${esc(errTxt(error))}</div>`; return; }
     H.innerHTML = data?.length
@@ -280,7 +302,7 @@ async function reservar() {
   if (nombre.length < 2) return toast("Escribe tu nombre", "error");
   if (tel.length !== 10) return toast("El teléfono debe tener 10 dígitos", "error");
   const btn = $("btnConfirmar"); btn.disabled = true; btn.textContent = "Reservando…";
-  const { data, error } = await sb.rpc("barb_reservar_publico", { p_servicios: R.sel, p_inicio: R.hora, p_nombre: nombre, p_telefono: tel, p_notas: R.notas || null });
+  const { data, error } = await sb.rpc("barb_reservar_neg", { p_negocio: CFG.id, p_servicios: R.sel, p_inicio: R.hora, p_nombre: nombre, p_telefono: tel, p_notas: R.notas || null });
   if (error) {
     toast(errTxt(error), "error");
     btn.disabled = false; btn.textContent = "Reservar";
@@ -289,7 +311,7 @@ async function reservar() {
   }
   const c = data[0];
   LS.set("barb_cliente", { nombre, tel });
-  LS.set("barb_mis_citas", [{ id: c.id, codigo: c.codigo, servicios: [...R.sel] }, ...misCitas()].slice(0, 15));
+  LS.set(claveCitas(), [{ id: c.id, codigo: c.codigo, servicios: [...R.sel] }, ...misCitas()].slice(0, 15));
   pasoActual = 4; barraPasos();
   $("paso").innerHTML = `<div class="exito">
       <div class="check">✓</div>
