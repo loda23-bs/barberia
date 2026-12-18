@@ -98,8 +98,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
       <button data-t="proximas">⏭️ Próximas</button>
       <button data-t="historial">🗂️ Historial</button>
       <button data-t="google">🟦 Google Calendar</button>
-      <button data-t="servicios">✂️ Tipos de corte</button>
-      <button data-t="ajustes">⚙️ Ajustes</button>
+      <button data-t="ajustes">💲 Precio y horario</button>
     </nav>
 
     <!-- AGENDA -->
@@ -154,15 +153,18 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     </div>
 
     <!-- SERVICIOS -->
-    <div data-v="servicios" class="oculto">
-      <div class="lista" id="listaServ"></div>
-      <button class="btn btn-borde" style="width:100%;margin-top:.8rem" onclick="nuevoServicio()">+ Agregar tipo de corte</button>
-    </div>
-
     <!-- AJUSTES -->
     <div data-v="ajustes" class="oculto">
       <form class="card" id="formAjustes">
-        <h2 style="font-size:1.8rem">Datos del negocio</h2>
+        <h2 style="font-size:1.8rem">Corte de cabello</h2>
+        <div class="fila-form">
+          <div><label>Precio ($)</label><input id="cPrecio" type="number" min="0" step="5" required></div>
+          <div><label>Duración (min)</label><input id="cDur" type="number" min="10" max="240" step="5" required></div>
+        </div>
+        <h3 style="font-size:1.4rem;margin:1.2rem 0 .3rem">Horario</h3>
+        <p class="mut" style="font-size:.82rem;margin-bottom:.3rem">Palomea los días que abres y pon tu hora de apertura y cierre.</p>
+        <div id="editHorario"></div>
+        <h3 style="font-size:1.4rem;margin:1.2rem 0 .3rem">Datos del negocio</h3>
         <label>Nombre</label><input id="cNombre" required>
         <label>Frase (eslogan)</label><input id="cEslogan">
         <label>WhatsApp de la barbería (con 52, ej. 525512345678)</label><input id="cWA" inputmode="tel" required>
@@ -171,9 +173,12 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
           <div><label>Citas cada (min)</label><input id="cIntervalo" type="number" min="10" max="120" step="5"></div>
           <div><label>Cancelar hasta (horas antes)</label><input id="cCancelar" type="number" min="0" max="72"></div>
         </div>
-        <h3 style="font-size:1.4rem;margin:1.2rem 0 .3rem">Horario</h3>
-        <div id="editHorario"></div>
-        <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Guardar ajustes</button>
+        <button class="btn btn-rojo" style="width:100%;margin-top:1.2rem">Guardar cambios</button>
+      </form>
+      <form class="card" id="formPass" style="margin-top:1rem">
+        <h3 style="font-size:1.4rem">Cambiar mi contraseña</h3>
+        <label>Contraseña nueva (mínimo 8)</label><input id="pNueva" type="password" minlength="8" autocomplete="new-password" required>
+        <button class="btn btn-borde" style="width:100%;margin-top:.8rem">Cambiar contraseña</button>
       </form>
     </div>
 
@@ -190,7 +195,6 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     <form id="formNueva">
       <label>Nombre del cliente</label><input id="nNombre" required>
       <label>Teléfono (10 dígitos)</label><input id="nTel" inputmode="tel" required>
-      <label>Tipo de corte</label><select id="nServ" required></select>
       <div class="fila-form">
         <div><label>Día</label><input id="nFecha" type="date" required></div>
         <div><label>Hora</label><input id="nHora" type="time" step="300" required></div>
@@ -259,7 +263,7 @@ $("tabs").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("act", x === b));
   document.querySelectorAll("[data-v]").forEach((v) => v.classList.toggle("oculto", v.dataset.v !== b.dataset.t));
-  ({ proximas: pintarProximas, historial: cargarHistorial, google: cargarIcal, servicios: pintarServicios, ajustes: pintarAjustes, })[b.dataset.t]?.();
+  ({ proximas: pintarProximas, historial: cargarHistorial, google: cargarIcal, ajustes: pintarAjustes, })[b.dataset.t]?.();
 };
 
 // ---------- Datos ----------
@@ -457,16 +461,15 @@ function recordatorios() {
 
 // ---------- Nueva cita (mostrador) ----------
 function abrirNueva() {
-  $("nServ").innerHTML = SERVS.filter((s) => s.activo).map((s) => `<option value="${s.id}">${esc(s.nombre)} · ${dinero(s.precio)} · ${s.duracion_min} min</option>`).join("");
   $("nFecha").value = diaAgenda; $("nHora").value = "";
   $("modalNueva").classList.remove("oculto");
 }
 $("formNueva").onsubmit = async (e) => {
   e.preventDefault();
-  const s = SERVS.find((x) => x.id === $("nServ").value), tel = $("nTel").value.replace(/\D/g, "");
+  const s = SERVS[0] || { id: null, nombre: "Corte de cabello", precio: 0, duracion_min: 30 }, tel = $("nTel").value.replace(/\D/g, "");
   if (tel.length < 10) return toast("Teléfono de 10 dígitos", "error");
   const ini = new Date(`${$("nFecha").value}T${$("nHora").value}:00-06:00`);
-  const { error } = await sb.from("barb_citas").insert({ negocio_id: NEG, nombre: $("nNombre").value.trim(), telefono: tel, servicio_id: s.id, servicio_nombre: s.nombre, precio: s.precio,
+  const { error } = await sb.from("barb_citas").insert({ negocio_id: NEG, nombre: $("nNombre").value.trim(), telefono: tel, servicio_id: s.id, servicio_nombre: "Corte de cabello", precio: s.precio,
     inicio: ini.toISOString(), fin: new Date(ini.getTime() + s.duracion_min * 6e4).toISOString(), notas: $("nNotas").value || null });
   if (error) return toast(errTxt(error), "error");
   $("modalNueva").classList.add("oculto"); e.target.reset(); toast("Cita guardada"); diaAgenda = diaISO(ini); cargarCitas();
@@ -487,49 +490,10 @@ async function regenerarToken() {
 }
 function copiar(t) { navigator.clipboard.writeText(t).then(() => toast("Copiado ✅"), () => toast("No se pudo copiar", "error")); }
 
-// ---------- Servicios ----------
-function pintarServicios() {
-  $("listaServ").innerHTML = SERVS.map((s, i) => `<form class="card serv-ed" data-id="${s.id}" onsubmit="guardarServicio(event,this)">
-    <div class="g"><input name="nombre" value="${esc(s.nombre)}" placeholder="Nombre" required>
-      <input name="precio" type="number" min="0" step="10" value="${s.precio}" title="Precio">
-      <input name="duracion_min" type="number" min="10" max="240" step="5" value="${s.duracion_min}" title="Minutos"></div>
-    <input name="descripcion" value="${esc(s.descripcion || "")}" placeholder="Descripción corta">
-    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
-      <label style="margin:0;display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="activo" ${s.activo ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--marino)"> Visible</label>
-      <span class="mut" style="font-size:.8rem;flex:1">precio $ · minutos</span>
-      <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},-1)">↑</button>
-      <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},1)">↓</button>
-      <button type="button" class="btn btn-borde btn-chico peligro" onclick="borrarServ('${s.id}')">Borrar</button>
-      <button class="btn btn-rojo btn-chico">Guardar</button></div></form>`).join("");
-}
-async function guardarServicio(e, f) {
-  e.preventDefault();
-  const d = { nombre: f.nombre.value.trim(), precio: Number(f.precio.value), duracion_min: Number(f.duracion_min.value), descripcion: f.descripcion.value.trim(), activo: f.activo.checked };
-  const { error } = await sb.from("barb_servicios").update(d).eq("id", f.dataset.id);
-  if (error) return toast(errTxt(error), "error");
-  toast("Tipo de corte guardado"); await cargarServicios();
-}
-async function nuevoServicio() {
-  const { error } = await sb.from("barb_servicios").insert({ negocio_id: NEG, nombre: "Nuevo tipo de corte", precio: 100, duracion_min: 30, orden: SERVS.length + 1, activo: false });
-  if (error) return toast(errTxt(error), "error");
-  await cargarServicios(); pintarServicios(); toast("Edita el tipo de corte nuevo y márcalo como visible", "info");
-}
-async function borrarServ(id) {
-  if (!confirm("¿Borrar este tipo de corte? Las citas anteriores se conservan.")) return;
-  const { error } = await sb.from("barb_servicios").delete().eq("id", id);
-  if (error) return toast(errTxt(error), "error");
-  await cargarServicios(); pintarServicios();
-}
-async function moverServ(i, d) {
-  const j = i + d; if (j < 0 || j >= SERVS.length) return;
-  [SERVS[i], SERVS[j]] = [SERVS[j], SERVS[i]];
-  await Promise.all(SERVS.map((s, k) => sb.from("barb_servicios").update({ orden: k + 1 }).eq("id", s.id)));
-  pintarServicios();
-}
-
 // ---------- Ajustes ----------
 function pintarAjustes() {
   $("cNombre").value = CFG.nombre_negocio; $("cEslogan").value = CFG.eslogan || ""; $("cWA").value = CFG.whatsapp;
+  $("cPrecio").value = SERVS[0]?.precio ?? 150; $("cDur").value = SERVS[0]?.duracion_min ?? 30;
   $("cDir").value = CFG.direccion || ""; $("cIntervalo").value = CFG.intervalo_min; $("cCancelar").value = CFG.horas_cancelar;
   $("editHorario").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => { const r = CFG.horario[String(d)];
     return `<div class="dia-h" data-d="${d}"><span>${DIAS[d]}</span><input type="checkbox" ${r ? "checked" : ""} title="Abierto">
@@ -543,7 +507,16 @@ $("formAjustes").onsubmit = async (e) => {
     intervalo_min: Number($("cIntervalo").value) || 30, horas_cancelar: Number($("cCancelar").value) || 0, horario };
   const { error } = await sb.from("barb_negocios").update(d).eq("id", NEG);
   if (error) return toast(errTxt(error), "error");
-  toast("Ajustes guardados ✅"); await cargarConfig(); pintarDia();
+  const corte = { nombre: "Corte de cabello", precio: Number($("cPrecio").value) || 0, duracion_min: Number($("cDur").value) || 30, activo: true, orden: 1 };
+  const r = SERVS[0] ? await sb.from("barb_servicios").update(corte).eq("id", SERVS[0].id) : await sb.from("barb_servicios").insert({ ...corte, negocio_id: NEG });
+  if (r.error) return toast(errTxt(r.error), "error");
+  toast("Cambios guardados ✅"); await Promise.all([cargarConfig(), cargarServicios()]); pintarDia();
+};
+$("formPass").onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $("pNueva").value });
+  if (error) return toast(errTxt(error), "error");
+  e.target.reset(); toast("Contraseña cambiada ✅");
 };
 
 </script>

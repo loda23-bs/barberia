@@ -86,7 +86,7 @@ footer .cont{display:grid;gap:.6rem}
 <header class="top">
   <div class="cont">
     <a href="#" class="logo"><i></i><span class="nNegocio">Barbería</span></a>
-    <nav class="links"><a href="#servicios">Tipos de corte</a><a href="#reservar">Reservar</a><a href="#mis-citas" class="soloCitas oculto">Mis citas</a><a href="#ubicacion">Ubicación</a></nav>
+    <nav class="links"><a href="#servicios">Precio</a><a href="#reservar">Reservar</a><a href="#mis-citas" class="soloCitas oculto">Mis citas</a><a href="#ubicacion">Ubicación</a></nav>
     <a href="#reservar" class="btn btn-rojo btn-chico">Reservar</a>
   </div>
 </header>
@@ -106,7 +106,7 @@ footer .cont{display:grid;gap:.6rem}
 
 <section id="servicios">
   <div class="cont">
-    <div class="titulo"><div><div class="kicker">Lo que hacemos</div><h2>Tipos de corte</h2></div></div>
+    <div class="titulo"><div><div class="kicker">Lo que hacemos</div><h2>Corte de cabello</h2></div></div>
     <div class="servicios" id="listaServicios"><div class="vacio">Cargando…</div></div>
   </div>
 </section>
@@ -115,7 +115,7 @@ footer .cont{display:grid;gap:.6rem}
   <div class="cont" style="max-width:640px">
     <div class="titulo"><div><div class="kicker">Sin cuenta · en 1 minuto</div><h2>Reserva tu cita</h2></div></div>
     <div class="card" id="wizard">
-      <div class="pasos"><span></span><span></span><span></span><span></span></div>
+      <div class="pasos"><span></span><span></span><span></span></div>
       <div id="paso"></div>
     </div>
   </div>
@@ -159,7 +159,7 @@ footer .cont{display:grid;gap:.6rem}
 <script>
 let CFG = null, SERVICIOS = [];
 const R = { sel: [], fecha: null, hora: null, notas: "" }; // reserva en curso
-let pasoActual = 1;
+let pasoActual = 2; // 2 = día y hora, 3 = tus datos, 4 = listo
 const $ = (id) => document.getElementById(id);
 $("anio").textContent = new Date().getFullYear();
 
@@ -178,7 +178,8 @@ async function init() {
   const { data: cfg } = await sb.from("barb_negocios").select("*").eq("slug", SLUG).maybeSingle();
   if (!cfg) return sinBarberia();
   const { data: serv } = await sb.from("barb_servicios").select("*").eq("negocio_id", cfg.id).eq("activo", true).order("orden");
-  CFG = cfg; SERVICIOS = serv || [];
+  CFG = cfg; SERVICIOS = (serv || []).slice(0, 1); // un solo servicio: corte de cabello
+  R.sel = SERVICIOS.map((x) => x.id);
   $("linkPanel").href = conB("admin.html", CFG.slug);
   pintarNegocio(); pintarServicios(); pintarPaso(); cargarMisCitas();
   setInterval(pintarNegocio, 60000);
@@ -204,13 +205,15 @@ function pintarNegocio() {
 
 const durTxt = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
 function pintarServicios() {
-  $("listaServicios").innerHTML = SERVICIOS.map((s) => `
-    <div class="card serv" onclick="desdeTarjeta('${s.id}')">
-      <div><h3>${esc(s.nombre)}</h3><div class="mut" style="font-size:.88rem">${esc(s.descripcion || "")}</div></div>
-      <div class="precio">${dinero(s.precio)}<small>${durTxt(s.duracion_min)}</small></div>
-    </div>`).join("") || '<div class="vacio">Pronto publicaremos los tipos de corte.</div>';
+  const c = SERVICIOS[0];
+  $("listaServicios").innerHTML = c ? `
+    <div class="card serv" onclick="$('reservar').scrollIntoView()">
+      <div><h3>✂️ Corte de cabello</h3><div class="mut" style="font-size:.88rem">Mismo precio para cualquier estilo · ${durTxt(c.duracion_min)}</div></div>
+      <div class="precio">${dinero(c.precio)}<small>Reservar →</small></div>
+    </div>` : '<div class="vacio">Pronto abriremos las reservas.</div>';
+  $("listaServicios").style.gridTemplateColumns = "1fr";
 }
-function desdeTarjeta(id) { if (!R.sel.includes(id)) R.sel.push(id); R.hora = null; pasoActual = 1; pintarPaso(); $("reservar").scrollIntoView(); }
+
 
 // ---------- Sin barbería elegida ----------
 function pantallaSimple(html) {
@@ -246,7 +249,7 @@ function proximosDias() {
   }
   return out;
 }
-function barraPasos() { document.querySelectorAll(".pasos span").forEach((s, i) => s.classList.toggle("ok", i < pasoActual)); }
+function barraPasos() { document.querySelectorAll(".pasos span").forEach((s, i) => s.classList.toggle("ok", i < pasoActual - 1)); }
 function irPaso(n) { pasoActual = n; pintarPaso(); }
 function toggleServ(id) { R.sel = R.sel.includes(id) ? R.sel.filter((x) => x !== id) : [...R.sel, id]; R.hora = null; pintarPaso(); }
 
@@ -262,8 +265,8 @@ async function pintarPaso() {
   } else if (pasoActual === 2) {
     if (!R.fecha) R.fecha = proximosDias().find((d) => d.abierto)?.iso;
     const dias = proximosDias();
-    P.innerHTML = `<h3 style="font-size:1.6rem">2. Elige día y hora</h3>
-      <p class="mut" style="margin-bottom:.8rem;font-size:.9rem">${esc(nombresSel())} · ${durTxt(totalMin())} · <a href="#" onclick="irPaso(1);return false">cambiar</a></p>
+    P.innerHTML = `<h3 style="font-size:1.6rem">1. Elige día y hora</h3>
+      <p class="mut" style="margin-bottom:.8rem;font-size:.9rem">✂️ Corte de cabello · ${dinero(totalPrecio())} · ${durTxt(totalMin())}</p>
       <div class="dias">${dias.map((d, i) => `<button class="chip ${d.iso === R.fecha ? "sel" : ""} ${d.abierto ? "" : "cerrado"}" onclick="R.fecha='${d.iso}';R.hora=null;pintarPaso()">
         ${i === 0 ? "Hoy" : i === 1 ? "Mañana" : DIAS[d.dow].slice(0, 3)}<small>${Number(d.iso.slice(8))} ${new Date(d.iso + "T12:00").toLocaleDateString("es-MX", { month: "short" })}</small></button>`).join("")}</div>
       <div id="horas" style="margin-top:1rem"><div class="vacio">Buscando horarios…</div></div>`;
@@ -275,9 +278,9 @@ async function pintarPaso() {
       : `<div class="vacio">No hay espacio de ${durTxt(totalMin())} este día. Prueba otro 👆</div>`;
   } else if (pasoActual === 3) {
     const d = misDatos(), fin = new Date(new Date(R.hora).getTime() + totalMin() * 6e4);
-    P.innerHTML = `<h3 style="font-size:1.6rem">3. Tus datos</h3>
+    P.innerHTML = `<h3 style="font-size:1.6rem">2. Tus datos</h3>
       <div class="resumen">
-        <div><span class="mut">Tipo de corte</span><b style="text-align:right">${esc(nombresSel())}</b></div>
+        <div><span class="mut">Servicio</span><b style="text-align:right">${esc(nombresSel())}</b></div>
         <div><span class="mut">Día</span><b>${fFecha(R.hora)}</b></div>
         <div><span class="mut">Hora</span><b>${fHora(R.hora)} – ${fHora(fin)}</b></div>
         <div><span class="mut">Total</span><b>${dinero(totalPrecio())}</b></div>
@@ -286,7 +289,7 @@ async function pintarPaso() {
         <label>Tu nombre</label><input id="dNombre" autocomplete="name" required value="${esc(d.nombre)}" placeholder="Ej. Juan Pérez">
         <label>Tu teléfono (WhatsApp, 10 dígitos)</label><input id="dTel" inputmode="tel" autocomplete="tel" required value="${esc(d.tel)}" placeholder="5512345678">
         <label>Notas para el barbero (opcional)</label>
-        <textarea id="notas" rows="2" maxlength="300" placeholder="Ej. degradado bajo, tinte castaño">${esc(R.notas)}</textarea>
+        <textarea id="notas" rows="2" maxlength="300" placeholder="Ej. degradado bajo, arriba largo">${esc(R.notas)}</textarea>
         <div style="display:flex;gap:.6rem;margin-top:1rem">
           <button type="button" class="btn btn-borde" onclick="R.notas=$('notas').value;irPaso(2)">← Atrás</button>
           <button class="btn btn-rojo" style="flex:1" id="btnConfirmar">Reservar</button>
@@ -316,7 +319,7 @@ async function reservar() {
   $("paso").innerHTML = `<div class="exito">
       <div class="check">✓</div>
       <h3 style="font-size:2rem">¡Horario apartado!</h3>
-      <p class="mut">${esc(c.servicio_nombre)}<br>${fFecha(c.inicio)} · ${fHora(c.inicio)}</p>
+      <p class="mut">Corte de cabello<br>${fFecha(c.inicio)} · ${fHora(c.inicio)}</p>
       <div class="paso-wa"><b>Último paso: avísanos por WhatsApp 👇</b>
         <span style="font-size:.9rem">Así confirmamos tu cita. El mensaje ya va escrito, solo dale enviar.</span>
         <a class="btn btn-wa" target="_blank" rel="noopener" href="${linkWA(CFG.whatsapp, msgCita(c))}">💬 Enviar WhatsApp</a></div>
@@ -324,13 +327,13 @@ async function reservar() {
         <span style="font-size:.9rem">Tu celular te avisará antes de la cita para que no se te pase.</span>
         <a class="btn btn-borde" target="_blank" rel="noopener" href="${calCliente(c)}">📅 Agregar a Google Calendar</a>
         <button class="btn btn-borde" onclick="alarmaICS('${c.id}')">🔔 Alarma en mi celular</button></div>
-      <button class="btn btn-borde" style="margin-top:1rem;width:100%" onclick="R.sel=[];R.hora=null;R.notas='';irPaso(1)">Reservar otra cita</button>
+      <button class="btn btn-borde" style="margin-top:1rem;width:100%" onclick="R.hora=null;R.notas='';irPaso(2)">Reservar otra cita</button>
     </div>`;
   CACHE[c.id] = c;
   cargarMisCitas();
 }
-const msgCita = (c) => `Hola ${CFG.nombre_negocio} 👋 Soy ${c.nombre}. Tengo una cita reservada:\n✂️ ${c.servicio_nombre}\n📅 ${fFecha(c.inicio)}\n🕐 ${fHora(c.inicio)}\n¡Ahí nos vemos!`;
-const calCliente = (c) => linkGoogleCal({ titulo: `💈 ${c.servicio_nombre} · ${CFG.nombre_negocio}`, inicio: c.inicio, fin: c.fin,
+const msgCita = (c) => `Hola ${CFG.nombre_negocio} 👋 Soy ${c.nombre}. Tengo una cita reservada:\n✂️ Corte de cabello\n📅 ${fFecha(c.inicio)}\n🕐 ${fHora(c.inicio)}\n¡Ahí nos vemos!`;
+const calCliente = (c) => linkGoogleCal({ titulo: `💈 Corte de cabello · ${CFG.nombre_negocio}`, inicio: c.inicio, fin: c.fin,
   detalles: `Tu cita en ${CFG.nombre_negocio}.\nWhatsApp: https://wa.me/${telWA(CFG.whatsapp)}`, lugar: CFG.direccion });
 
 // Archivo de calendario con 2 alarmas (2 horas y 30 min antes)
@@ -341,7 +344,7 @@ function alarmaICS(id) {
   const e = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Slaris//Barberia//ES", "METHOD:PUBLISH", "BEGIN:VEVENT",
     `UID:${c.id}@barberia-slaris`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(c.inicio)}`, `DTEND:${f(c.fin)}`,
-    `SUMMARY:${e(`💈 ${c.servicio_nombre} · ${CFG.nombre_negocio}`)}`, `LOCATION:${e(CFG.direccion)}`,
+    `SUMMARY:${e(`💈 Corte de cabello · ${CFG.nombre_negocio}`)}`, `LOCATION:${e(CFG.direccion)}`,
     `DESCRIPTION:${e(`Tu cita en ${CFG.nombre_negocio}. WhatsApp: https://wa.me/${telWA(CFG.whatsapp)}`)}`,
     "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Tu cita es en 2 horas", "TRIGGER:-PT2H", "END:VALARM",
     "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Tu cita es en 30 minutos", "TRIGGER:-PT30M", "END:VALARM",
@@ -365,7 +368,7 @@ async function cargarMisCitas() {
   const pas = (data || []).filter((c) => !prox.includes(c)).slice(0, 6);
   const etiqueta = { pendiente: "falta tu WhatsApp", confirmada: "confirmada", cancelada: "cancelada", completada: "atendida", no_asistio: "no asististe" };
   const item = (c, futura) => `<div class="card cita">
-      <div class="fila"><div><h3 style="font-size:1.4rem">${esc(c.servicio_nombre)}</h3>
+      <div class="fila"><div><h3 style="font-size:1.4rem">Corte de cabello</h3>
         <div class="mut">${fFecha(c.inicio)} · ${fHora(c.inicio)}</div></div>
         <span class="estado e-${c.estado === "pendiente" ? "no_asistio" : c.estado}">${etiqueta[c.estado]}</span></div>
       ${futura && c.estado === "pendiente" ? `<div class="aviso-wa">Aún no recibimos tu WhatsApp. Envíalo para confirmar tu lugar.</div>` : ""}
@@ -396,7 +399,7 @@ async function reagendar(id) {
   const error = await cancelarSilencioso(id);
   if (error) return toast(errTxt(error), "error");
   const g = misCitas().find((x) => x.id === id);
-  R.sel = (g?.servicios || []).filter((s) => SERVICIOS.some((x) => x.id === s)); R.hora = null;
+  R.sel = SERVICIOS.map((x) => x.id); R.hora = null;
   cargarMisCitas(); irPaso(R.sel.length ? 2 : 1); $("reservar").scrollIntoView();
   toast("Elige tu nuevo horario", "info");
 }

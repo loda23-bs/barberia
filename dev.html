@@ -70,7 +70,7 @@ table.t th{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spa
   <div class="cont" style="padding-bottom:4rem">
     <nav class="tabs" id="tabs">
       <button data-t="negocios" class="act">💈 Barberías</button>
-      <button data-t="cuentas">👤 Cuentas de dueñas</button>
+      <button data-t="cuentas">👤 Cuentas de dueños</button>
       <button data-t="devs">🛠️ Desarrolladores</button>
     </nav>
 
@@ -83,20 +83,26 @@ table.t th{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spa
       </div>
       <div class="lista" id="listaNeg"></div>
       <form class="card" id="formNeg" style="margin-top:1rem">
-        <h2 style="font-size:1.6rem">+ Nueva barbería</h2>
-        <label>Nombre</label><input id="nNom" required placeholder="Barbería Don Ramón">
+        <h2 style="font-size:1.6rem">+ Dar de alta un dueño</h2>
+        <p class="mut" style="font-size:.85rem">Se crea su página de clientes, su panel y su cuenta en un solo paso.</p>
+        <label>Nombre de la barbería</label><input id="nNom" required placeholder="Barbería Don Ramón">
         <label>Link (se genera solo)</label><input id="nSlug" required pattern="[a-z0-9-]{3,40}" placeholder="don-ramon">
-        <label>WhatsApp (10 dígitos)</label><input id="nWA" inputmode="tel" placeholder="5512345678">
-        <label>Correo de la dueña (opcional)</label><input id="nDuena" type="email" placeholder="duena@correo.com">
-        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="nServ" checked style="width:18px;height:18px;accent-color:var(--marino)"> Crear tipos de corte de ejemplo (clásico, fade, barba…)</label>
-        <button class="btn btn-rojo" style="width:100%;margin-top:1rem">Crear barbería</button>
+        <label>WhatsApp del dueño (10 dígitos)</label><input id="nWA" inputmode="tel" required placeholder="5512345678">
+        <div class="fila-form" style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+          <div><label>Precio del corte ($)</label><input id="nPrecio" type="number" min="0" step="5" value="150"></div>
+          <div><label>Duración (min)</label><input id="nDur" type="number" min="10" max="240" step="5" value="30"></div>
+        </div>
+        <label>Correo del dueño (con este entra a su panel)</label><input id="nDuena" type="email" required placeholder="dueno@correo.com">
+        <label>Contraseña temporal (se la mandas; él la cambia después)</label>
+        <div style="display:flex;gap:.5rem"><input id="nPass" required minlength="8"><button type="button" class="btn btn-borde btn-chico" onclick="$('nPass').value=claveNueva()">🎲</button></div>
+        <button class="btn btn-rojo" style="width:100%;margin-top:1rem" id="btnAlta">Dar de alta</button>
       </form>
     </div>
 
     <!-- CUENTAS -->
     <div data-v="cuentas" class="oculto">
       <div class="card">
-        <h2 style="font-size:1.6rem">Cuentas de dueñas</h2>
+        <h2 style="font-size:1.6rem">Cuentas de dueños</h2>
         <p class="mut" style="font-size:.85rem;margin:.2rem 0 .6rem">Una cuenta <b>deshabilitada</b> ya no puede entrar al panel de su barbería. Los clientes no tienen cuenta.</p>
         <div style="overflow-x:auto"><table class="t"><thead><tr><th>Correo</th><th>Barbería</th><th>Estado</th><th></th></tr></thead><tbody id="tablaMiem"></tbody></table></div>
         <form class="form-linea" id="formMiem">
@@ -123,6 +129,18 @@ table.t th{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spa
   </div>
 </div>
 
+<!-- Modal: datos para el dueño -->
+<div class="modal oculto" id="modalListo">
+  <div class="caja">
+    <button class="x" onclick="$('modalListo').classList.add('oculto')">×</button>
+    <h2 style="font-size:2rem">✅ Lista para el dueño</h2>
+    <p class="mut" style="font-size:.88rem">Mándale este mensaje con sus links y su acceso.</p>
+    <pre id="msgDueno" style="white-space:pre-wrap;background:var(--card2);border-radius:12px;padding:1rem;font:inherit;font-size:.9rem;margin:.8rem 0"></pre>
+    <a class="btn btn-wa" id="waDueno" target="_blank" rel="noopener" style="width:100%">💬 Enviar por WhatsApp al dueño</a>
+    <button class="btn btn-borde" style="width:100%;margin-top:.6rem" onclick="copiar($('msgDueno').textContent)">📋 Copiar mensaje</button>
+  </div>
+</div>
+
 <!-- Modal editar barbería -->
 <div class="modal oculto" id="modalEdit">
   <div class="caja">
@@ -145,13 +163,7 @@ table.t th{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spa
 const $ = (id) => document.getElementById(id);
 let NEGS = [], MIEMS = [], DEVS = [], YO = "", editando = null;
 const base = location.href.replace(/dev\.html.*$/, "");
-const SERV_EJEMPLO = [
-  ["Corte clásico", "Tijera y máquina", 150, 30], ["Fade / Degradado", "Bajo, medio o alto", 180, 45],
-  ["Arreglo de barba", "Navaja y toalla caliente", 100, 30], ["Corte + barba", "El combo completo", 250, 60],
-  ["Corte infantil", "Hasta 12 años", 120, 30], ["Cejas", "Perfilado con navaja", 50, 10],
-  ["Tinte / color completo", "Color parejo", 450, 120], ["Mechas / rayitos", "Decoloración por secciones", 650, 150],
-  ["Retoque de raíz o matiz", "Igualar color", 300, 60],
-];
+
 
 // ---------- Sesión ----------
 $("formLogin").onsubmit = async (e) => {
@@ -202,31 +214,66 @@ function pintarNegocios(porNeg) {
     return `<div class="card neg ${g.activo ? "" : "pausada"}">
       <div class="fila"><div><h3 style="font-size:1.5rem">${esc(g.nombre_negocio)}</h3><div class="slug">${esc(link)}</div></div>
         <span class="estado ${g.activo ? "e-on" : "e-off"}">${g.activo ? "activa" : "pausada"}</span></div>
-      <div class="mut" style="font-size:.85rem">📅 ${porNeg[g.id] || 0} citas este mes · 👤 ${duenas.length ? duenas.map((m) => esc(m.email) + (m.activo ? "" : " (deshabilitada)")).join(", ") : "sin dueña asignada"}</div>
+      <div class="mut" style="font-size:.85rem">📅 ${porNeg[g.id] || 0} citas este mes · 👤 ${duenas.length ? duenas.map((m) => esc(m.email) + (m.activo ? "" : " (deshabilitada)")).join(", ") : "sin dueño asignado"}</div>
       ${g.notas_dev ? `<div style="font-size:.85rem">📝 ${esc(g.notas_dev)}</div>` : ""}
       <div class="acc">
         <a class="btn btn-borde btn-chico" target="_blank" rel="noopener" href="${conB("index.html", g.slug)}">🌐 Página</a>
         <button class="btn btn-borde btn-chico" onclick="copiar('${link}')">🔗 Copiar link</button>
         <button class="btn btn-borde btn-chico" onclick="abrirEdit('${g.id}')">✏️ Editar</button>
+        <button class="btn btn-borde btn-chico" onclick="nuevaClave('${g.id}')">🔑 Contraseña del dueño</button>
         <button class="btn ${g.activo ? "btn-borde peligro" : "btn-rojo"} btn-chico" onclick="toggleNeg('${g.id}')">${g.activo ? "⏸ Pausar" : "▶ Reactivar"}</button>
       </div></div>`;
-  }).join("") || `<div class="card vacio">Aún no hay barberías. Crea la primera abajo.</div>`;
+  }).join("") || `<div class="card vacio">Aún no hay barberías. Da de alta al primer dueño abajo.</div>`;
   $("mNeg").innerHTML = NEGS.map((g) => `<option value="${g.id}">${esc(g.nombre_negocio)}</option>`).join("");
 }
 $("nNom").oninput = () => { if (!$("nSlug").dataset.tocado) $("nSlug").value = slugDe($("nNom").value); };
 $("nSlug").oninput = () => { $("nSlug").dataset.tocado = 1; $("nSlug").value = slugDe($("nSlug").value); };
+function claveNueva() {
+  const a = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint32Array(10));
+  return "Barber-" + [...r].map((x) => a[x % a.length]).join("").slice(0, 6);
+}
+$("nPass").value = claveNueva();
+async function altaDueno(negocioId, email, password) {
+  const { data, error } = await sb.functions.invoke("barberia-alta-dueno", { body: { negocio_id: negocioId, email, password } });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
+  if (data?.error) throw new Error(data.error);
+  return data.resultado; // nueva | restablecida | existente
+}
+function mostrarDatosDueno(g, email, password, resultado) {
+  const msg = `¡Hola! 👋 Ya está lista la página de ${g.nombre_negocio} 💈\n\n` +
+    `📲 Página para tus clientes (compártela):\n${base}?b=${g.slug}\n\n` +
+    `🔐 Tu panel (citas, precio y horario):\n${base}admin.html?b=${g.slug}\n` +
+    `Correo: ${email}\n` +
+    (resultado === "existente" ? `Contraseña: la misma que ya usas\n` : `Contraseña temporal: ${password}\n(Cámbiala en “Precio y horario” al entrar)\n`) +
+    `\nCualquier duda, aquí estoy.`;
+  $("msgDueno").textContent = msg;
+  $("waDueno").href = linkWA(g.whatsapp, msg);
+  $("modalListo").classList.remove("oculto");
+}
 $("formNeg").onsubmit = async (e) => {
   e.preventDefault();
-  const tel = $("nWA").value.replace(/\D/g, "");
-  const fila = { nombre_negocio: $("nNom").value.trim(), slug: $("nSlug").value.trim() };
-  if (tel) fila.whatsapp = tel.length === 10 ? "52" + tel : tel;
-  const { data, error } = await sb.from("barb_negocios").insert(fila).select().single();
-  if (error) return toast(/duplicate|unique/i.test(error.message) ? "Ese link ya está en uso, elige otro" : errTxt(error), "error");
-  if ($("nServ").checked) await sb.from("barb_servicios").insert(SERV_EJEMPLO.map(([nombre, descripcion, precio, duracion_min], i) => ({ negocio_id: data.id, nombre, descripcion, precio, duracion_min, orden: i + 1 })));
-  const duena = $("nDuena").value.trim().toLowerCase();
-  if (duena) await sb.from("barb_miembros").insert({ negocio_id: data.id, email: duena });
-  e.target.reset(); delete $("nSlug").dataset.tocado; toast(`“${data.nombre_negocio}” creada ✅`); cargarTodo();
+  const btn = $("btnAlta"); btn.disabled = true; btn.textContent = "Creando…";
+  try {
+    const tel = $("nWA").value.replace(/\D/g, ""), email = $("nDuena").value.trim().toLowerCase(), pass = $("nPass").value;
+    if (tel.length !== 10) throw new Error("El WhatsApp debe tener 10 dígitos");
+    const { data: g, error } = await sb.from("barb_negocios").insert({ nombre_negocio: $("nNom").value.trim(), slug: $("nSlug").value.trim(), whatsapp: "52" + tel }).select().single();
+    if (error) throw new Error(/duplicate|unique/i.test(error.message) ? "Ese link ya está en uso, elige otro" : errTxt(error));
+    const { error: e2 } = await sb.from("barb_servicios").insert({ negocio_id: g.id, nombre: "Corte de cabello", precio: Number($("nPrecio").value) || 0, duracion_min: Number($("nDur").value) || 30, orden: 1 });
+    if (e2) throw new Error(errTxt(e2));
+    const resultado = await altaDueno(g.id, email, pass);
+    e.target.reset(); delete $("nSlug").dataset.tocado; $("nPass").value = claveNueva(); $("nPrecio").value = 150; $("nDur").value = 30;
+    await cargarTodo(); mostrarDatosDueno(g, email, pass, resultado);
+  } catch (err) { toast(err.message, "error"); await cargarTodo(); }
+  finally { btn.disabled = false; btn.textContent = "Dar de alta"; }
 };
+async function nuevaClave(id) {
+  const g = NEGS.find((x) => x.id === id), m = MIEMS.find((x) => x.negocio_id === id);
+  if (!m) return toast("Esta barbería no tiene dueño. Agrégalo en “Cuentas de dueños”.", "info");
+  if (!confirm(`¿Crear una contraseña nueva para ${m.email}? La anterior dejará de funcionar.`)) return;
+  const pass = claveNueva();
+  try { const r = await altaDueno(id, m.email, pass); mostrarDatosDueno(g, m.email, pass, r); }
+  catch (err) { toast(err.message, "error"); }
+}
 async function toggleNeg(id) {
   const g = NEGS.find((x) => x.id === id);
   if (g.activo && !confirm(`¿Pausar “${g.nombre_negocio}”? Su página dejará de recibir reservas y la dueña no podrá entrar al panel.`)) return;
@@ -255,7 +302,7 @@ async function borrarNeg() {
   $("modalEdit").classList.add("oculto"); toast("Barbería borrada", "info"); cargarTodo();
 }
 
-// ---------- Cuentas de dueñas ----------
+// ---------- Cuentas de dueños ----------
 function pintarMiembros() {
   const nom = (id) => NEGS.find((g) => g.id === id)?.nombre_negocio || "—";
   $("tablaMiem").innerHTML = MIEMS.map((m) => `<tr>
