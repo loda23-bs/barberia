@@ -60,7 +60,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
 <div class="login" id="vistaLogin">
   <div class="card">
     <h1 style="font-size:2.4rem">Panel de la barbería</h1>
-    <p class="mut" style="font-size:.9rem">Para las dueñas y dueños de la barbería.</p>
+    <p class="mut" style="font-size:.9rem">Exclusivo para el dueño o dueña de la barbería.</p>
     <form id="formLogin">
       <label>Correo</label><input id="lEmail" type="email" autocomplete="email" required>
       <label>Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
@@ -84,7 +84,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
 <!-- PANEL -->
 <div class="oculto" id="vistaPanel">
   <header class="bar"><div class="cont">
-    <h1><span id="nNegocio">Barbería</span><span class="rol" id="badgeRol">DUEÑA</span></h1>
+    <h1><span id="nNegocio">Barbería</span><span class="rol" id="badgeRol">DUEÑO</span></h1>
     <div style="display:flex;gap:.4rem;align-items:center">
       <select id="selNegocio" class="oculto" style="width:auto;padding:.4rem .6rem;font-size:.85rem" onchange="location.search='?b='+this.value"></select>
       <a class="btn btn-borde btn-chico" id="btnVerPagina" target="_blank" rel="noopener" title="Ver mi página">🌐</a>
@@ -98,7 +98,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
       <button data-t="proximas">⏭️ Próximas</button>
       <button data-t="historial">🗂️ Historial</button>
       <button data-t="google">🟦 Google Calendar</button>
-      <button data-t="servicios">✂️ Servicios</button>
+      <button data-t="servicios">✂️ Tipos de corte</button>
       <button data-t="ajustes">⚙️ Ajustes</button>
     </nav>
 
@@ -133,7 +133,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     <div data-v="google" class="oculto">
       <div class="card" style="margin-bottom:1rem">
         <h2 style="font-size:1.8rem">Ver las citas en Google Calendar</h2>
-        <p class="mut" style="font-size:.9rem;margin:.4rem 0">Suscribe tu Google Calendar a este enlace privado. Las citas nuevas aparecen solas, con el nombre del cliente, servicio, teléfono y un aviso 30 minutos antes.</p>
+        <p class="mut" style="font-size:.9rem;margin:.4rem 0">Suscribe tu Google Calendar a este enlace privado. Las citas nuevas aparecen solas, con el nombre del cliente, tipo de corte, teléfono y un aviso 30 minutos antes.</p>
         <code class="url" id="urlIcal">…</code>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
           <button class="btn btn-rojo btn-chico" onclick="copiar(URL_ICAL)">📋 Copiar enlace</button>
@@ -156,7 +156,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     <!-- SERVICIOS -->
     <div data-v="servicios" class="oculto">
       <div class="lista" id="listaServ"></div>
-      <button class="btn btn-borde" style="width:100%;margin-top:.8rem" onclick="nuevoServicio()">+ Agregar servicio</button>
+      <button class="btn btn-borde" style="width:100%;margin-top:.8rem" onclick="nuevoServicio()">+ Agregar tipo de corte</button>
     </div>
 
     <!-- AJUSTES -->
@@ -190,7 +190,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     <form id="formNueva">
       <label>Nombre del cliente</label><input id="nNombre" required>
       <label>Teléfono (10 dígitos)</label><input id="nTel" inputmode="tel" required>
-      <label>Servicio</label><select id="nServ" required></select>
+      <label>Tipo de corte</label><select id="nServ" required></select>
       <div class="fila-form">
         <div><label>Día</label><input id="nFecha" type="date" required></div>
         <div><label>Hora</label><input id="nHora" type="time" step="300" required></div>
@@ -228,14 +228,9 @@ async function arrancar(session) {
   if (!session) { mostrar("vistaLogin"); arrancado = false; return; }
   if (arrancado) return; arrancado = true;
   const email = session.user.email;
-  const [{ data: mios }, { data: esDev }] = await Promise.all([sb.rpc("barb_mis_negocios"), sb.rpc("barb_es_dev")]);
+  const { data: mios } = await sb.rpc("barb_mis_negocios");
   const validos = (mios || []).filter((n) => n.activo && n.miembro_activo);
   let neg = validos.find((n) => n.slug === SLUG) || (!SLUG && validos[0]);
-  if (!neg && esDev) { // el desarrollador puede abrir el panel de cualquier barbería desde dev.html
-    if (!SLUG) { location.href = "dev.html"; return; }
-    const { data } = await sb.from("barb_negocios").select("id,slug,nombre_negocio,activo").eq("slug", SLUG).maybeSingle();
-    neg = data;
-  }
   if (!neg) {
     const m = (mios || []).find((n) => !SLUG || n.slug === SLUG);
     $("correoSin").textContent = email;
@@ -243,13 +238,13 @@ async function arrancar(session) {
     else if (m && !m.activo) { $("tituloSin").textContent = "Servicio pausado"; $("textoSin").innerHTML = `Las reservas en línea de <b>${esc(m.nombre_negocio)}</b> están pausadas. Comunícate con tu desarrollador para reactivarlas.`; }
     mostrar("vistaSinAcceso"); return;
   }
-  NEG = neg.id; ROL = esDev && !validos.some((n) => n.id === neg.id) ? "dev" : "duena";
+  NEG = neg.id; ROL = "duena";
   if (validos.length > 1) {
     $("selNegocio").innerHTML = validos.map((n) => `<option value="${esc(n.slug)}" ${n.id === NEG ? "selected" : ""}>${esc(n.nombre_negocio)}</option>`).join("");
     $("selNegocio").classList.remove("oculto");
   }
   mostrar("vistaPanel");
-  $("badgeRol").textContent = ROL === "dev" ? "VISTA DEV" : "DUEÑA";
+  $("badgeRol").textContent = "DUEÑO";
   await Promise.all([cargarConfig(), cargarServicios()]);
   await cargarCitas();
   suscribir();
@@ -512,15 +507,15 @@ async function guardarServicio(e, f) {
   const d = { nombre: f.nombre.value.trim(), precio: Number(f.precio.value), duracion_min: Number(f.duracion_min.value), descripcion: f.descripcion.value.trim(), activo: f.activo.checked };
   const { error } = await sb.from("barb_servicios").update(d).eq("id", f.dataset.id);
   if (error) return toast(errTxt(error), "error");
-  toast("Servicio guardado"); await cargarServicios();
+  toast("Tipo de corte guardado"); await cargarServicios();
 }
 async function nuevoServicio() {
-  const { error } = await sb.from("barb_servicios").insert({ negocio_id: NEG, nombre: "Nuevo servicio", precio: 100, duracion_min: 30, orden: SERVS.length + 1, activo: false });
+  const { error } = await sb.from("barb_servicios").insert({ negocio_id: NEG, nombre: "Nuevo tipo de corte", precio: 100, duracion_min: 30, orden: SERVS.length + 1, activo: false });
   if (error) return toast(errTxt(error), "error");
-  await cargarServicios(); pintarServicios(); toast("Edita el servicio nuevo y márcalo como visible", "info");
+  await cargarServicios(); pintarServicios(); toast("Edita el tipo de corte nuevo y márcalo como visible", "info");
 }
 async function borrarServ(id) {
-  if (!confirm("¿Borrar este servicio? Las citas anteriores se conservan.")) return;
+  if (!confirm("¿Borrar este tipo de corte? Las citas anteriores se conservan.")) return;
   const { error } = await sb.from("barb_servicios").delete().eq("id", id);
   if (error) return toast(errTxt(error), "error");
   await cargarServicios(); pintarServicios();

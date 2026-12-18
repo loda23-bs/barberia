@@ -88,7 +88,7 @@ table.t th{font-size:.75rem;color:var(--mut);text-transform:uppercase;letter-spa
         <label>Link (se genera solo)</label><input id="nSlug" required pattern="[a-z0-9-]{3,40}" placeholder="don-ramon">
         <label>WhatsApp (10 dígitos)</label><input id="nWA" inputmode="tel" placeholder="5512345678">
         <label>Correo de la dueña (opcional)</label><input id="nDuena" type="email" placeholder="duena@correo.com">
-        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="nServ" checked style="width:18px;height:18px;accent-color:var(--marino)"> Crear servicios de ejemplo (corte, fade, barba, tinte…)</label>
+        <label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="nServ" checked style="width:18px;height:18px;accent-color:var(--marino)"> Crear tipos de corte de ejemplo (clásico, fade, barba…)</label>
         <button class="btn btn-rojo" style="width:100%;margin-top:1rem">Crear barbería</button>
       </form>
     </div>
@@ -206,7 +206,6 @@ function pintarNegocios(porNeg) {
       ${g.notas_dev ? `<div style="font-size:.85rem">📝 ${esc(g.notas_dev)}</div>` : ""}
       <div class="acc">
         <a class="btn btn-borde btn-chico" target="_blank" rel="noopener" href="${conB("index.html", g.slug)}">🌐 Página</a>
-        <a class="btn btn-borde btn-chico" target="_blank" rel="noopener" href="${conB("admin.html", g.slug)}">📋 Panel</a>
         <button class="btn btn-borde btn-chico" onclick="copiar('${link}')">🔗 Copiar link</button>
         <button class="btn btn-borde btn-chico" onclick="abrirEdit('${g.id}')">✏️ Editar</button>
         <button class="btn ${g.activo ? "btn-borde peligro" : "btn-rojo"} btn-chico" onclick="toggleNeg('${g.id}')">${g.activo ? "⏸ Pausar" : "▶ Reactivar"}</button>

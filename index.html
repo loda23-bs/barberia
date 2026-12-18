@@ -86,7 +86,7 @@ footer .cont{display:grid;gap:.6rem}
 <header class="top">
   <div class="cont">
     <a href="#" class="logo"><i></i><span class="nNegocio">Barbería</span></a>
-    <nav class="links"><a href="#servicios">Servicios</a><a href="#reservar">Reservar</a><a href="#mis-citas" class="soloCitas oculto">Mis citas</a><a href="#ubicacion">Ubicación</a></nav>
+    <nav class="links"><a href="#servicios">Tipos de corte</a><a href="#reservar">Reservar</a><a href="#mis-citas" class="soloCitas oculto">Mis citas</a><a href="#ubicacion">Ubicación</a></nav>
     <a href="#reservar" class="btn btn-rojo btn-chico">Reservar</a>
   </div>
 </header>
@@ -106,7 +106,7 @@ footer .cont{display:grid;gap:.6rem}
 
 <section id="servicios">
   <div class="cont">
-    <div class="titulo"><div><div class="kicker">Lo que hacemos</div><h2>Servicios y precios</h2></div></div>
+    <div class="titulo"><div><div class="kicker">Lo que hacemos</div><h2>Tipos de corte</h2></div></div>
     <div class="servicios" id="listaServicios"><div class="vacio">Cargando…</div></div>
   </div>
 </section>
@@ -208,7 +208,7 @@ function pintarServicios() {
     <div class="card serv" onclick="desdeTarjeta('${s.id}')">
       <div><h3>${esc(s.nombre)}</h3><div class="mut" style="font-size:.88rem">${esc(s.descripcion || "")}</div></div>
       <div class="precio">${dinero(s.precio)}<small>${durTxt(s.duracion_min)}</small></div>
-    </div>`).join("") || '<div class="vacio">Pronto publicaremos los servicios.</div>';
+    </div>`).join("") || '<div class="vacio">Pronto publicaremos los tipos de corte.</div>';
 }
 function desdeTarjeta(id) { if (!R.sel.includes(id)) R.sel.push(id); R.hora = null; pasoActual = 1; pintarPaso(); $("reservar").scrollIntoView(); }
 
@@ -254,8 +254,8 @@ async function pintarPaso() {
   barraPasos();
   const P = $("paso");
   if (pasoActual === 1) {
-    P.innerHTML = `<h3 style="font-size:1.6rem">1. ¿Qué te vas a hacer?</h3>
-      <p class="mut" style="font-size:.88rem;margin-bottom:.8rem">Puedes elegir varios (ej. corte + tinte).</p>
+    P.innerHTML = `<h3 style="font-size:1.6rem">1. Elige tu tipo de corte</h3>
+      <p class="mut" style="font-size:.88rem;margin-bottom:.8rem">Puedes elegir más de uno (ej. corte + barba).</p>
       <div class="chips">${SERVICIOS.map((s) => `<button class="chip ${R.sel.includes(s.id) ? "sel" : ""}" onclick="toggleServ('${s.id}')"><span class="tick">✓ </span>${esc(s.nombre)}<small>${dinero(s.precio)} · ${durTxt(s.duracion_min)}</small></button>`).join("")}</div>
       <div class="total"><div><b>${R.sel.length ? `${dinero(totalPrecio())} · ${durTxt(totalMin())}` : "Elige al menos uno"}</b></div>
         <button class="btn btn-rojo" ${R.sel.length ? "" : "disabled"} onclick="if(!R.fecha)R.fecha=proximosDias().find(d=>d.abierto)?.iso;irPaso(2)">Continuar →</button></div>`;
@@ -277,7 +277,7 @@ async function pintarPaso() {
     const d = misDatos(), fin = new Date(new Date(R.hora).getTime() + totalMin() * 6e4);
     P.innerHTML = `<h3 style="font-size:1.6rem">3. Tus datos</h3>
       <div class="resumen">
-        <div><span class="mut">Servicio</span><b style="text-align:right">${esc(nombresSel())}</b></div>
+        <div><span class="mut">Tipo de corte</span><b style="text-align:right">${esc(nombresSel())}</b></div>
         <div><span class="mut">Día</span><b>${fFecha(R.hora)}</b></div>
         <div><span class="mut">Hora</span><b>${fHora(R.hora)} – ${fHora(fin)}</b></div>
         <div><span class="mut">Total</span><b>${dinero(totalPrecio())}</b></div>
