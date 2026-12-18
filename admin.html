@@ -98,7 +98,9 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
       <button data-t="proximas">⏭️ Próximas</button>
       <button data-t="historial">🗂️ Historial</button>
       <button data-t="google">🟦 Google Calendar</button>
-      <button data-t="ajustes">💲 Precio y horario</button>
+      <button data-t="servicios">✂️ Servicios y precios</button>
+      <button data-t="ajustes">🕐 Horario y datos</button>
+      <button data-t="qr">📱 Código QR</button>
     </nav>
 
     <!-- AGENDA -->
@@ -153,15 +155,31 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     </div>
 
     <!-- SERVICIOS -->
+    <div data-v="servicios" class="oculto">
+      <p class="mut" style="font-size:.85rem;margin-bottom:.6rem">Estos son los servicios que ven tus clientes. Si solo dejas uno visible, el cliente pasa directo a elegir día y hora.</p>
+      <div class="lista" id="listaServ"></div>
+      <button class="btn btn-borde" style="width:100%;margin-top:.8rem" onclick="nuevoServicio()">+ Agregar servicio</button>
+    </div>
+
+    <!-- QR -->
+    <div data-v="qr" class="oculto">
+      <div class="card" style="text-align:center">
+        <h2 style="font-size:1.8rem">Tu código QR</h2>
+        <p class="mut" style="font-size:.88rem">Imprímelo y pégalo en el espejo, la caja o la puerta. Tus clientes lo escanean y reservan.</p>
+        <div id="qrCaja" style="display:inline-block;background:#fff;padding:14px;border-radius:14px;margin:1rem 0;border:1px solid var(--line)"></div>
+        <div class="mut" id="qrLink" style="font-size:.8rem;word-break:break-all;margin-bottom:1rem"></div>
+        <div style="display:grid;gap:.6rem">
+          <button class="btn btn-rojo" onclick="imprimirQR()">🖨️ Imprimir cartel con QR</button>
+          <button class="btn btn-borde" onclick="descargarQR()">⬇️ Descargar QR (imagen)</button>
+          <button class="btn btn-borde" onclick="copiar($('qrLink').textContent)">🔗 Copiar link de mi página</button>
+        </div>
+      </div>
+    </div>
+
     <!-- AJUSTES -->
     <div data-v="ajustes" class="oculto">
       <form class="card" id="formAjustes">
-        <h2 style="font-size:1.8rem">Corte de cabello</h2>
-        <div class="fila-form">
-          <div><label>Precio ($)</label><input id="cPrecio" type="number" min="0" step="5" required></div>
-          <div><label>Duración (min)</label><input id="cDur" type="number" min="10" max="240" step="5" required></div>
-        </div>
-        <h3 style="font-size:1.4rem;margin:1.2rem 0 .3rem">Horario</h3>
+        <h2 style="font-size:1.8rem">Horario</h2>
         <p class="mut" style="font-size:.82rem;margin-bottom:.3rem">Palomea los días que abres y pon tu hora de apertura y cierre.</p>
         <div id="editHorario"></div>
         <h3 style="font-size:1.4rem;margin:1.2rem 0 .3rem">Datos del negocio</h3>
@@ -195,6 +213,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
     <form id="formNueva">
       <label>Nombre del cliente</label><input id="nNombre" required>
       <label>Teléfono (10 dígitos)</label><input id="nTel" inputmode="tel" required>
+      <label>Servicio</label><select id="nServ" required></select>
       <div class="fila-form">
         <div><label>Día</label><input id="nFecha" type="date" required></div>
         <div><label>Hora</label><input id="nHora" type="time" step="300" required></div>
@@ -206,6 +225,7 @@ table.roles td,table.roles th{padding:.6rem .4rem;border-bottom:1px solid var(--
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -263,7 +283,7 @@ $("tabs").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("act", x === b));
   document.querySelectorAll("[data-v]").forEach((v) => v.classList.toggle("oculto", v.dataset.v !== b.dataset.t));
-  ({ proximas: pintarProximas, historial: cargarHistorial, google: cargarIcal, ajustes: pintarAjustes, })[b.dataset.t]?.();
+  ({ servicios: pintarServicios, qr: pintarQR, proximas: pintarProximas, historial: cargarHistorial, google: cargarIcal, ajustes: pintarAjustes, })[b.dataset.t]?.();
 };
 
 // ---------- Datos ----------
@@ -461,15 +481,16 @@ function recordatorios() {
 
 // ---------- Nueva cita (mostrador) ----------
 function abrirNueva() {
+  $("nServ").innerHTML = SERVS.filter((s) => s.activo).map((s) => `<option value="${s.id}">${esc(s.nombre)} · ${dinero(s.precio)} · ${s.duracion_min} min</option>`).join("");
   $("nFecha").value = diaAgenda; $("nHora").value = "";
   $("modalNueva").classList.remove("oculto");
 }
 $("formNueva").onsubmit = async (e) => {
   e.preventDefault();
-  const s = SERVS[0] || { id: null, nombre: "Corte de cabello", precio: 0, duracion_min: 30 }, tel = $("nTel").value.replace(/\D/g, "");
+  const s = SERVS.find((x) => x.id === $("nServ").value) || SERVS[0], tel = $("nTel").value.replace(/\D/g, "");
   if (tel.length < 10) return toast("Teléfono de 10 dígitos", "error");
   const ini = new Date(`${$("nFecha").value}T${$("nHora").value}:00-06:00`);
-  const { error } = await sb.from("barb_citas").insert({ negocio_id: NEG, nombre: $("nNombre").value.trim(), telefono: tel, servicio_id: s.id, servicio_nombre: "Corte de cabello", precio: s.precio,
+  const { error } = await sb.from("barb_citas").insert({ negocio_id: NEG, nombre: $("nNombre").value.trim(), telefono: tel, servicio_id: s.id, servicio_nombre: s.nombre, precio: s.precio,
     inicio: ini.toISOString(), fin: new Date(ini.getTime() + s.duracion_min * 6e4).toISOString(), notas: $("nNotas").value || null });
   if (error) return toast(errTxt(error), "error");
   $("modalNueva").classList.add("oculto"); e.target.reset(); toast("Cita guardada"); diaAgenda = diaISO(ini); cargarCitas();
@@ -490,10 +511,91 @@ async function regenerarToken() {
 }
 function copiar(t) { navigator.clipboard.writeText(t).then(() => toast("Copiado ✅"), () => toast("No se pudo copiar", "error")); }
 
+// ---------- Servicios ----------
+function pintarServicios() {
+  $("listaServ").innerHTML = SERVS.map((s, i) => `<form class="card serv-ed" data-id="${s.id}" onsubmit="guardarServicio(event,this)">
+    <div class="g mut" style="font-size:.75rem;margin-bottom:-.3rem"><span>Servicio</span><span>Precio $</span><span>Minutos</span></div>
+    <div class="g"><input name="nombre" value="${esc(s.nombre)}" placeholder="Ej. Corte de cabello" required>
+      <input name="precio" type="number" min="0" step="10" value="${s.precio}" title="Precio">
+      <input name="duracion_min" type="number" min="10" max="240" step="5" value="${s.duracion_min}" title="Minutos"></div>
+    <input name="descripcion" value="${esc(s.descripcion || "")}" placeholder="Descripción corta">
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <label style="margin:0;display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="activo" ${s.activo ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--marino)"> Visible</label>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},-1)">↑</button>
+      <button type="button" class="btn btn-borde btn-chico" onclick="moverServ(${i},1)">↓</button>
+      <button type="button" class="btn btn-borde btn-chico peligro" onclick="borrarServ('${s.id}')">Borrar</button>
+      <button class="btn btn-rojo btn-chico">Guardar</button></div></form>`).join("");
+}
+async function guardarServicio(e, f) {
+  e.preventDefault();
+  const d = { nombre: f.nombre.value.trim(), precio: Number(f.precio.value), duracion_min: Number(f.duracion_min.value), descripcion: f.descripcion.value.trim(), activo: f.activo.checked };
+  const { error } = await sb.from("barb_servicios").update(d).eq("id", f.dataset.id);
+  if (error) return toast(errTxt(error), "error");
+  toast("Servicio guardado"); await cargarServicios();
+}
+async function nuevoServicio() {
+  const { error } = await sb.from("barb_servicios").insert({ negocio_id: NEG, nombre: "Nuevo servicio", precio: 100, duracion_min: 30, orden: SERVS.length + 1, activo: false });
+  if (error) return toast(errTxt(error), "error");
+  await cargarServicios(); pintarServicios(); toast("Edita el servicio nuevo y márcalo como visible", "info");
+}
+async function borrarServ(id) {
+  if (!confirm("¿Borrar este servicio? Las citas anteriores se conservan.")) return;
+  const { error } = await sb.from("barb_servicios").delete().eq("id", id);
+  if (error) return toast(errTxt(error), "error");
+  await cargarServicios(); pintarServicios();
+}
+async function moverServ(i, d) {
+  const j = i + d; if (j < 0 || j >= SERVS.length) return;
+  [SERVS[i], SERVS[j]] = [SERVS[j], SERVS[i]];
+  await Promise.all(SERVS.map((s, k) => sb.from("barb_servicios").update({ orden: k + 1 }).eq("id", s.id)));
+  pintarServicios();
+}
+
+// ---------- Código QR ----------
+const linkPagina = () => new URL(conB("index.html", CFG.slug), location.href).href;
+function qrSVG(texto, tam) {
+  const q = qrcode(0, "M"); q.addData(texto); q.make();
+  const n = q.getModuleCount(), c = tam / (n + 8);
+  let r = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) r += `<rect x="${(x + 4) * c}" y="${(y + 4) * c}" width="${c + 0.3}" height="${c + 0.3}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tam} ${tam}" width="${tam}" height="${tam}"><rect width="100%" height="100%" fill="#fff"/><g fill="#1e3a5f">${r}</g></svg>`;
+}
+function pintarQR() { $("qrCaja").innerHTML = qrSVG(linkPagina(), 240); $("qrLink").textContent = linkPagina(); }
+function imprimirQR() {
+  const w = window.open("", "_blank");
+  if (!w) return toast("Permite las ventanas emergentes para imprimir", "error");
+  const vis = SERVS.filter((s) => s.activo), precio = vis.length ? vis.reduce((a, s) => (Number(s.precio) < Number(a.precio) ? s : a)) : null;
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>QR ${esc(CFG.nombre_negocio)}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+    <style>@page{size:letter;margin:12mm}body{font-family:Inter,sans-serif;color:#1e2a3a;text-align:center;margin:0}
+    .poste{height:14px;background:repeating-linear-gradient(-45deg,#c62e3a 0 18px,#fff 18px 36px,#1e3a5f 36px 54px,#fff 54px 72px)}
+    h1{font-family:"Bebas Neue";font-size:64px;color:#1e3a5f;margin:28px 0 0;letter-spacing:2px}
+    h2{font-family:"Bebas Neue";font-size:44px;color:#d95f10;margin:6px 0 18px;letter-spacing:1px}
+    .qr{display:inline-block;padding:16px;border:4px solid #1e3a5f;border-radius:24px}
+    p{font-size:20px;margin:14px 0}.mut{color:#6b6f76;font-size:15px;word-break:break-all}</style></head>
+    <body><div class="poste"></div><h1>${esc(CFG.nombre_negocio)}</h1><h2>Escanea y reserva tu cita</h2>
+    <div class="qr">${qrSVG(linkPagina(), 380)}</div>
+    <p><b>1.</b> Abre la cámara &nbsp; <b>2.</b> Escanea &nbsp; <b>3.</b> Elige día y hora</p>
+    ${precio ? `<p>✂️ ${vis.length === 1 ? esc(precio.nombre) : "Servicios"} desde <b>${dinero(precio.precio)}</b></p>` : ""}
+    <p class="mut">${esc(linkPagina())}</p><div class="poste" style="margin-top:24px"></div>
+    <script>setTimeout(()=>print(),700)<\/script></body></html>`);
+  w.document.close();
+}
+function descargarQR() {
+  const img = new Image(), svg = qrSVG(linkPagina(), 1000);
+  img.onload = () => {
+    const cv = Object.assign(document.createElement("canvas"), { width: 1000, height: 1000 });
+    cv.getContext("2d").drawImage(img, 0, 0);
+    const a = Object.assign(document.createElement("a"), { href: cv.toDataURL("image/png"), download: `qr-${CFG.slug}.png` });
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
 // ---------- Ajustes ----------
 function pintarAjustes() {
   $("cNombre").value = CFG.nombre_negocio; $("cEslogan").value = CFG.eslogan || ""; $("cWA").value = CFG.whatsapp;
-  $("cPrecio").value = SERVS[0]?.precio ?? 150; $("cDur").value = SERVS[0]?.duracion_min ?? 30;
   $("cDir").value = CFG.direccion || ""; $("cIntervalo").value = CFG.intervalo_min; $("cCancelar").value = CFG.horas_cancelar;
   $("editHorario").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => { const r = CFG.horario[String(d)];
     return `<div class="dia-h" data-d="${d}"><span>${DIAS[d]}</span><input type="checkbox" ${r ? "checked" : ""} title="Abierto">
@@ -507,10 +609,7 @@ $("formAjustes").onsubmit = async (e) => {
     intervalo_min: Number($("cIntervalo").value) || 30, horas_cancelar: Number($("cCancelar").value) || 0, horario };
   const { error } = await sb.from("barb_negocios").update(d).eq("id", NEG);
   if (error) return toast(errTxt(error), "error");
-  const corte = { nombre: "Corte de cabello", precio: Number($("cPrecio").value) || 0, duracion_min: Number($("cDur").value) || 30, activo: true, orden: 1 };
-  const r = SERVS[0] ? await sb.from("barb_servicios").update(corte).eq("id", SERVS[0].id) : await sb.from("barb_servicios").insert({ ...corte, negocio_id: NEG });
-  if (r.error) return toast(errTxt(r.error), "error");
-  toast("Cambios guardados ✅"); await Promise.all([cargarConfig(), cargarServicios()]); pintarDia();
+  toast("Cambios guardados ✅"); await cargarConfig(); pintarDia();
 };
 $("formPass").onsubmit = async (e) => {
   e.preventDefault();
